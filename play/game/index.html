@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="download_date" content="2026-11-21T21:18:01.897Z"/>
+
+<title>matematik park — ücretsiz oyna</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="index.html">
+<style>
+  /* touch-action on EVERY element: iOS Safari only suppresses double-tap
+     zoom when the tapped element itself opts out (html/body isn't enough) */
+  * { margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body { height: 100%; background: #000; overflow: hidden;
+               -webkit-user-select: none; user-select: none;
+               -webkit-touch-callout: none; }
+  /* the stage mirrors the phone: a fixed 390×844 pt canvas scaled to fit */
+  /* the scene's own background fills the WHOLE viewport, sharp, best-fit
+     cover — the stage's gameplay sits over it, so portrait has no bars and
+     landscape edges read as the room continuing */
+  #bleed {
+    position: fixed; inset: 0; background: #1a1310 center / cover no-repeat;
+    filter: brightness(0.82);
+  }
+  #stage-wrap { position: fixed; inset: 0; }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 390px; height: 844px;
+    overflow: hidden; transform-origin: center center;
+    font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  .sprite { position: absolute; pointer-events: none; }
+  .fill-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+</style>
+<!-- Google tag (gtag.js) + Ads conversion on App Store clicks -->
+<script async="" src="../../../_external/www.googletagmanager.com/gtag/js.id_G-Z0S45PV56B.js"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Z0S45PV56B');
+  gtag('config', 'AW-1065882791');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="apps.apple.com"]');
+    if (!a) return;
+    // the badge opens in a new tab, so this page survives to send the hit
+    gtag('event', 'conversion', {
+      'send_to': 'AW-1065882791/VOUSCIPu0eAcEKepoPwD',
+      'value': 1.0,
+      'currency': 'AUD'
+    });
+  });
+</script>
+</head>
+<body>
+  <div id="bleed"></div>
+  <div id="stage-wrap"><div id="stage"></div></div>
+  <script>
+    // Safari-only pinch/double-tap zoom killers — gesture events don't exist
+    // elsewhere, and touch-action handles the rest
+    for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+      document.addEventListener(ev, e => e.preventDefault());
+    }
+    // the belt-and-braces double-tap killer: a second touchend within 350ms
+    // is a game tap (flappy!), never a zoom request. Buttons are exempt so
+    // rapid keypad presses keep their synthesized clicks.
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', e => {
+      const now = Date.now();
+      if (now - lastTouchEnd < 350 && !e.target.closest('button')) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+  </script>
+  <script src="game.js"></script>
+
+
+</body>

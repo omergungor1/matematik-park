@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="download_date" content="2026-11-21T21:18:01.897Z"/>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sınıf sitenize ücretsiz bir çarpım tablosu oyunu yerleştirin | matematik park</title>
+<meta name="description" content="Sınıf sitenize, okul sayfanıza ya da blogunuza tek iframe ile ücretsiz bir çarpım tablosu oyunu ekleyin. Reklam yok, öğrenci hesabı yok, isteğe bağlı tablo tablo kip.">
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="matematik park">
+<meta property="og:title" content="Sınıf sitenize ücretsiz bir çarpım tablosu oyunu yerleştirin | matematik park">
+<meta property="og:description" content="Sınıf sitenize, okul sayfanıza ya da blogunuza tek iframe ile ücretsiz bir çarpım tablosu oyunu ekleyin. Reklam yok, öğrenci hesabı yok, isteğe bağlı tablo tablo kip.">
+<meta property="og:url" content="https://mathalleygame.com/embed/">
+<meta property="og:image" content="https://mathalleygame.com/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://mathalleygame.com/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="https://mathalleygame.com/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<!-- Google tag (gtag.js) -->
+<script async="" src="../../_external/www.googletagmanager.com/gtag/js.id_G-Z0S45PV56B.js"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Z0S45PV56B');
+  gtag('config', 'AW-1065882791');
+
+  // Google Ads conversion: any click on a link to the App Store
+  function gtag_report_conversion(url) {
+    var callback = function () {
+      if (typeof(url) != 'undefined') {
+        window.location = url;
+      }
+    };
+    gtag('event', 'conversion', {
+        'send_to': 'AW-1065882791/VOUSCIPu0eAcEKepoPwD',
+        'value': 1.0,
+        'currency': 'AUD',
+        'event_callback': callback
+    });
+    return false;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="apps.apple.com"]');
+    if (!a) return;
+    if (a.target === '_blank') {
+      // new tab: this page stays alive, so fire and let the click proceed
+      gtag('event', 'conversion', {
+        'send_to': 'AW-1065882791/VOUSCIPu0eAcEKepoPwD',
+        'value': 1.0,
+        'currency': 'AUD'
+      });
+    } else {
+      e.preventDefault();
+      gtag_report_conversion(a.href);
+    }
+  });
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Oyunu yerleştirmek gerçekten ücretsiz mi?","acceptedAnswer":{"@type":"Answer","text":"Evet — okullar, sınıf sayfaları, kütüphane siteleri, ev okulu blogları ve çocuk öğreten herkes için ücretsiz. Lisans yok, kayıt yok, gizli şart yok."}},{"@type":"Question","name":"Yalnızca bir çarpım tablosu yerleştirebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. iframe adresine ?tables=7 (ya da herhangi bir tablo, ya da ?tables=3,4 gibi bir liste) ekleyin; gömülü oyundaki her soru o tabloları kullanır."}},{"@type":"Question","name":"Yerleştirme reklam gösterir ya da öğrenci verisi toplar mı?","acceptedAnswer":{"@type":"Answer","text":"Üçüncü taraf reklam yok, hesap yok — öğrencinin giriş yapacağı bir şey yok, hakkında toplanan bir şey yok. İlerleme yalnızca tarayıcının kendi yerel deposunda durur."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Ana sayfa","item":"https://mathalleygame.com/"},{"@type":"ListItem","position":2,"name":"Oyunu yerleştir"}]}</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="logo" href="../index.html" aria-label="matematik park ana sayfa"><img class="brand-logo" src="../assets/img/logo.png" alt=""></a>
+    <nav id="site-nav" aria-label="Ana menü">
+      <a href="../play/index.html">Oyna</a>
+      <a href="../play/times-tables/index.html">Çarpım</a>
+      <a href="../play/multiplication/index.html">Çarpma</a>
+      <a href="../worksheets/index.html">Kâğıtlar</a>
+      <a href="../guides/index.html">Rehberler</a>
+      <a href="../best-times-tables-apps/index.html">Uygulamalar</a>
+    </nav>
+    <a class="cta head-cta" href="../app/index.html">İndir</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menü">☰</button>
+  </div>
+</header>
+<script>
+(function(){
+  var t = document.querySelector('.nav-toggle');
+  var n = document.getElementById('site-nav');
+  t.addEventListener('click', function(){
+    var open = n.classList.toggle('open');
+    t.setAttribute('aria-expanded', open);
+    t.textContent = open ? '✕' : '☰';
+  });
+
+  // the game lightbox: ANY element carrying data-play-overlay opens the
+  // game in a full-height dark overlay (game posters, hero play buttons)
+  // Root-absolute paths (/play/game/) only resolve on a web server.
+  // Opened as a file, they point at the disk root and the game 404s.
+  function sitePath(src){
+    if (!src || src.charAt(0) !== '/') return src || '';
+    if (location.protocol !== 'file:') return src;
+    var css = document.querySelector('link[href*="assets/site.css"]');
+    var prefix = '';
+    if (css) prefix = css.getAttribute('href').replace(/assets\/site\.css.*$/, '');
+    var rest = src.slice(1);
+    var q = rest.indexOf('?');
+    var query = q >= 0 ? rest.slice(q) : '';
+    var bare = q >= 0 ? rest.slice(0, q) : rest;
+    if (bare.endsWith('/')) bare += 'index.html';
+    return prefix + bare + query;
+  }
+  var PARK_TRACKS = ['Carrousel de Minuit', 'Carrousel de Minuit-2', 'Flea Market Waltz', 'Flea Market Waltz-2'];
+  var parkMusic = null;
+  var parkList = [];
+  var parkIndex = 0;
+  var parkFrame = null;
+  function parkTrackUrl(name){
+    return sitePath('/play/game/assets/music/' + name + '.mp3');
+  }
+  function playParkIndex(){
+    if (!parkMusic || !parkList.length) return;
+    parkMusic.src = parkTrackUrl(parkList[parkIndex]);
+    var pending = parkMusic.play();
+    if (pending && pending.catch) pending.catch(function(){});
+  }
+  function startParkMusic(){
+    try { if (localStorage.getItem('musicMuted') === '1') return; } catch (err) {}
+    if (parkMusic && !parkMusic.paused && parkMusic.currentTime > 0) return;
+    parkList = PARK_TRACKS.slice();
+    for (var i = parkList.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var swap = parkList[i]; parkList[i] = parkList[j]; parkList[j] = swap;
+    }
+    var opener = parkList.indexOf('Carrousel de Minuit');
+    if (opener > 0) { parkList[opener] = parkList[0]; parkList[0] = 'Carrousel de Minuit'; }
+    parkIndex = 0;
+    if (!parkMusic) {
+      parkMusic = new Audio();
+      parkMusic.volume = 0.45;
+      window.__parkMusic = parkMusic;
+      parkMusic.addEventListener('ended', function(){
+        parkIndex += 1;
+        if (parkIndex >= parkList.length) parkIndex = 0;
+        playParkIndex();
+      });
+    }
+    playParkIndex();
+  }
+  function stopParkMusic(){
+    if (!parkMusic) return;
+    parkMusic.pause();
+  }
+  window.addEventListener('message', function(e){
+    var d = e.data;
+    if (!d || d.type !== 'mp-music') return;
+    if (parkFrame && e.source !== parkFrame.contentWindow) return;
+    if (d.action === 'stop') stopParkMusic();
+    else if (d.action === 'play') {
+      if (!parkMusic || !parkMusic.src) startParkMusic();
+      else if (parkMusic.paused) {
+        var pending = parkMusic.play();
+        if (pending && pending.catch) pending.catch(function(){});
+      }
+    }
+  });
+  window.__openGameOverlay = function(src){
+    src = src || '/play/game/';
+    src = src.replace(/\/play\/game\/(?=$|\?)/, '/play/game/index.html');
+    src = sitePath(src);
+    var ov = document.createElement('div');
+    ov.className = 'game-overlay';
+    var f = document.createElement('iframe');
+    f.allow = 'autoplay';
+    f.title = 'matematik park — ücretsiz çarpım tablosu oyunu';
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'game-overlay-close';
+    x.setAttribute('aria-label', 'Oyunu kapat');
+    x.innerHTML = '&#10005;';
+    function close(){
+      stopParkMusic();
+      parkFrame = null;
+      ov.classList.add('closing');
+      setTimeout(function(){ ov.remove(); }, 300);
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e){ if (e.key === 'Escape') close(); }
+    x.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    // small App Store badge pinned bottom-right of the scrim — lives in the
+    // PARENT page, so the head's conversion listener tracks its clicks
+    var dl = document.createElement('a');
+    dl.className = 'game-overlay-appstore';
+    dl.href = 'https://apps.apple.com/us/app/multiplication-game-mathalley/id6794741245';
+    dl.target = '_blank';
+    dl.rel = 'noopener';
+    dl.setAttribute("aria-label", "matematik park uygulamasını App Store'dan indir");
+    var di = document.createElement('img');
+    di.src = sitePath('/assets/img/download-app-store.png');
+    di.alt = "App Store'dan indir";
+    dl.appendChild(di);
+    ov.appendChild(f);
+    ov.appendChild(x);
+    ov.appendChild(dl);
+    document.body.appendChild(ov);
+    parkFrame = f;
+    f.src = src;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  };
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-play-overlay]');
+    if (!el) return;
+    e.preventDefault();
+    startParkMusic();
+    var sting = new Audio(sitePath('/play/game/assets/sfx/sfx-park.mp3'));
+    sting.play().catch(function(){});
+    window.__openGameOverlay(el.getAttribute('data-play-overlay') || '/play/game/');
+  });
+})();
+</script>
+<nav class="crumbs wrap" aria-label="Sayfa yolu"><a href="../index.html">Ana sayfa</a> › <span>Oyunu yerleştir</span></nav>
+<main>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="kicker">Öğretmenler, okullar ve bloglar için</span>
+    <h1>matematik park'ı sınıf sitenize koyun</h1>
+    <p class="sub">Tek bir iframe, ücretsiz çarpım tablosu oyununun tamamını herhangi bir sayfaya ekler — reklam yok, öğrenci hesabı yok, kurulacak bir şey yok.</p>
+  </div>
+</div>
+<div class="wrap-narrow">
+  <h2>Yerleştirme kodunu kopyala</h2>
+  <pre style="background:var(--card);border:2px solid var(--gold-edge);border-radius:14px;padding:20px;overflow-x:auto;font-size:0.85rem;line-height:1.5;"><code>&lt;iframe src="https://mathalleygame.com/play/game/"
+  title="matematik park — ücretsiz çarpım tablosu oyunu"
+  width="390" height="780" style="border:0;border-radius:16px;"
+  allow="autoplay"&gt;&lt;/iframe&gt;
+&lt;p&gt;Ücretsiz &lt;a href="https://mathalleygame.com/"&gt;çarpım tablosu oyunları&lt;/a&gt; — matematik park&lt;/p&gt;</code></pre>
+  <p>HTML’e izin olan her yere yapıştırın — Google Sites, WordPress, Squarespace, bir okul CMS’i. Oyun, iframe’e verdiğiniz boyuta uyar; 390 × 780 iyi çalışır.</p>
+  <h2>Tek bir çarpım tablosu yerleştir</h2>
+  <p>Bu hafta 7’ler mi? iframe’i şuraya yöneltin:
+  <code>/play/game/?tables=7</code> ve her soru 7’ler çarpım tablosunu kullanır. 1–12 arası her tablo olur, ya da birleştirin: <code>?tables=3,4</code>.</p>
+  <h2>Canlı görün</h2>
+  
+<div class="game-shell no-print">
+  <p style="text-align:center;font-weight:900;color:var(--pitch);margin:0 0 10px;">Ziyaretçilerinizin gördüğü tam olarak bu</p>
+  <div class="game-frame" id="gfall">
+    <button type="button" class="game-poster" data-play-overlay="/play/game/" style="background-image:url('../assets/img/LaunchBackground.png');" aria-label="Oyunu oyna">
+      <img class="brand-logo brand-logo-poster poster-logo" src="../assets/img/logo.png" alt="">
+      <span class="poster-btn">OYNA&nbsp;▶</span>
+    </button>
+  </div>
+  <p class="game-note">Ücretsiz · kayıt yok · telefon, tablet ve bilgisayarda çalışır</p>
+  <p class="fullscreen-link"><a href="../play/game/index.html">↗ Oyunu tam ekran aç</a></p>
+</div>
+  <h2>Yerleştirme — sık sorulanlar</h2>
+  <div class="faq"><details><summary>Oyunu yerleştirmek gerçekten ücretsiz mi?</summary><p>Evet — okullar, sınıf sayfaları, kütüphane siteleri, ev okulu blogları ve çocuk öğreten herkes için ücretsiz. Lisans yok, kayıt yok, gizli şart yok.</p></details><details><summary>Yalnızca bir çarpım tablosu yerleştirebilir miyim?</summary><p>Evet. iframe adresine ?tables=7 (ya da herhangi bir tablo, ya da ?tables=3,4 gibi bir liste) ekleyin; gömülü oyundaki her soru o tabloları kullanır.</p></details><details><summary>Yerleştirme reklam gösterir ya da öğrenci verisi toplar mı?</summary><p>Üçüncü taraf reklam yok, hesap yok — öğrencinin giriş yapacağı bir şey yok, hakkında toplanan bir şey yok. İlerleme yalnızca tarayıcının kendi yerel deposunda durur.</p></details></div>
+</div>
+</main>
+
+<section class="app-band no-print">
+  <div class="wrap">
+    <div class="prize-row">
+      <img src="../assets/img/ToyUnicorn.png" alt="">
+      <img src="../assets/img/GumballCapsule.png" alt="">
+      <img src="../assets/img/ItemTeddy.png" alt="">
+      <img src="../assets/img/CarnivalPrizeLollipop.png" alt="">
+    </div>
+    <h2>Parkı yanına al</h2>
+    <p>matematik park'ın iPhone ve iPad uygulamasında lunaparkın tamamı var: her mini oyun, küçükler için sesli sorular, çevrimdışı oyun ve çocuğunuza göre ayarlanan ilerleme — 2 yaşındaki ilk sayılardan 9 yaşındaki ustalığa kadar.</p>
+    
+<a class="badge-appstore" href="https://apps.apple.com/us/app/multiplication-game-mathalley/id6794741245" rel="noopener" target="_blank" aria-label="matematik park uygulamasını App Store'dan indir">
+<img src="../assets/img/download-app-store.png" alt="App Store'dan indir" width="165" height="49" loading="lazy"></a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div>
+      <b>Ücretsiz oyna</b>
+      <ul>
+        <li><a href="../play/index.html">Matematik oyununu oyna</a></li>
+        <li><a href="../play/multiplication/index.html">Çarpma oyunları</a></li>
+        <li><a href="../play/times-tables/index.html">Çarpım tablosu 1–12</a></li>
+        <li><a href="index.html">Sınıf sitesine yerleştir</a></li>
+      </ul>
+    </div>
+    <div>
+      <b>Çarpım tabloları</b>
+      <ul><li><a href="../play/1-times-table/index.html">1'ler çarpım tablosu</a></li><li><a href="../play/2-times-table/index.html">2'ler çarpım tablosu</a></li><li><a href="../play/3-times-table/index.html">3'ler çarpım tablosu</a></li><li><a href="../play/4-times-table/index.html">4'ler çarpım tablosu</a></li><li><a href="../play/5-times-table/index.html">5'ler çarpım tablosu</a></li><li><a href="../play/6-times-table/index.html">6'ler çarpım tablosu</a></li><li><a href="../play/7-times-table/index.html">7'ler çarpım tablosu</a></li><li><a href="../play/8-times-table/index.html">8'ler çarpım tablosu</a></li><li><a href="../play/9-times-table/index.html">9'ler çarpım tablosu</a></li><li><a href="../play/10-times-table/index.html">10'ler çarpım tablosu</a></li><li><a href="../play/11-times-table/index.html">11'ler çarpım tablosu</a></li><li><a href="../play/12-times-table/index.html">12'ler çarpım tablosu</a></li></ul>
+    </div>
+    <div>
+      <b>Ücretsiz kâğıtlar</b>
+      <ul>
+        <li><a href="../worksheets/multiplication/index.html">Çarpma çalışma kâğıtları</a></li>
+        <li><a href="../worksheets/kindergarten-math/index.html">Anaokulu matematiği</a></li>
+        <li><a href="../worksheets/fact-families/index.html">İşlem aileleri</a></li>
+        <li><a href="../worksheets/by-age/index.html">Yaşa göre matematik, 2–9</a></li>
+      </ul>
+    </div>
+    <div>
+      <b>Rehberler</b>
+      <ul>
+        <li><a href="../guides/how-to-learn-times-tables/index.html">Çarpım tablosunu öğren</a></li>
+        <li><a href="../guides/multiplication-games/index.html">Çarpma oyunları</a></li>
+        <li><a href="../guides/math-online-games-for-kids/index.html">Çocuklar için çevrimiçi oyunlar</a></li>
+        <li><a href="../guides/multiplication-drills/index.html">Doğru alıştırmalar</a></li>
+        <li><a href="../guides/index.html">Tüm rehberler →</a></li>
+      </ul>
+    </div>
+    <div>
+      <b><img class="brand-logo brand-logo-foot" src="../assets/img/logo.png" alt="matematik park"></b>
+      <ul>
+        <li><a href="../app/index.html">iPhone ve iPad uygulamasını al</a></li>
+        <li><a href="../best-times-tables-apps/index.html">En iyi çarpım tablosu uygulamaları</a></li>
+        <li><a href="https://apps.apple.com/us/app/multiplication-game-mathalley/id6794741245" rel="noopener" target="_blank">App Store</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fine">
+    matematik park, 2–9 yaş çocuklar için ücretsiz bir çarpım tablosu ve çarpma oyunudur. Tarayıcıda oyna — kayıt yok, indirme yok — ya da
+    <a href="../app/index.html">oyunun tamamını App Store'dan al</a>.
+    © 2026 matematik park.
+  </div>
+</footer>
+
+</body>
