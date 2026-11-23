@@ -102,8 +102,8 @@ export const KIND_ASSETS = {
 
 // what the shell needs before/right after the splash
 export const CORE_ASSETS = {
-  img: ['SplashBackground', 'MathalleyLogo'],
-  sfx: ['park', 'tally', 'gameover', 'banner',
+  img: ['SplashBackground', 'logo'],
+  sfx: ['tally', 'gameover', 'banner',
         'tap-1', 'tap-2', 'tap-3', 'correct', 'wrong'],
 };
 
@@ -117,7 +117,7 @@ function kindUrls(kind) {
 
 // MUST match sw.js's CACHE — the SW serves from (and prunes to) that ONE
 // bucket, so a half-bumped pair silently voids all prefetching
-const CACHE = 'mathalley-assets-v7';
+const CACHE = 'mp-assets-v1';
 const warmed = new Set();
 
 // refill fetches bust BOTH stale layers: the versioned query defeats CDN

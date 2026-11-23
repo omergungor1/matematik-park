@@ -9,9 +9,22 @@
       objectFit: "contain"
     }, opts), parent);
     node.src = "assets/img/logo.png";
-    node.alt = "Matematik Park";
+    node.alt = "MatematikPark";
     node.draggable = false;
     return node;
+  }
+  function mpTrack(event, params) {
+    var msg = { type: "mp-analytics", event: event, params: params || {} };
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(msg, "*");
+        return;
+      }
+    } catch (err) {}
+    if (typeof window.mpEvent === "function") window.mpEvent(event, params || {});
+  }
+  function mpTables(engine2) {
+    return engine2.lockedTables && engine2.lockedTables.length ? engine2.lockedTables.join(",") : "karisik";
   }
   // src/audio.js
   var SFX_GAIN = { gameover: 0.5, "claw-grab": 0.5 };
@@ -838,6 +851,8 @@
     }
     // ---- run flow --------------------------------------------------------
     startRun() {
+      if (!this._mpRuns) mpTrack("game_start", { game_type: "lunapark", multiplication_table: mpTables(this) });
+      this._mpRuns = (this._mpRuns || 0) + 1;
       statsStore.beginSession();
       this.isCustomGame = false;
       Sound.play("tap");
@@ -901,6 +916,11 @@
       this.roundScore = 0;
       this.roundGameOrder = this.plannedLineup ?? this.planRoundLineup();
       this.plannedLineup = null;
+      mpTrack("game_round", {
+        game_type: "lunapark",
+        round_number: this.round,
+        multiplication_table: mpTables(this)
+      });
       this.beginMiniGameIntro();
     }
     /// pick a round's lineup (regulars + closer) without touching run state —
@@ -8356,7 +8376,17 @@
   var GREEN = "#268c47";
   var RED = "#bf3829";
   var SPRING4 = "cubic-bezier(0.34, 1.56, 0.64, 1)";
-  var APP_URL = "https://apps.apple.com/us/app/multiplication-game-mathalley/id6794741245";
+  function openWaitlist(source) {
+    mpTrack("waitlist_open", { source_page: source });
+    var url = "/uygulama/?kaynak=" + encodeURIComponent(source);
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = url;
+        return;
+      }
+    } catch (err) {}
+    location.href = url;
+  }
   function countUp(node, to, { prefix = "", duration = 600 } = {}) {
     const t0 = performance.now();
     const tick = (now) => {
@@ -8858,7 +8888,7 @@
         transform: "rotate(8deg)",
         pointerEvents: "none"
       }, wrap);
-      stamp.textContent = "UYGULAMAYI AL!";
+      stamp.textContent = "Ebeveynler için";
       for (const [x, y, d] of [["-9px", "30px", "0s"], ["calc(100% - 3px)", "72%", "0.7s"]]) {
         const s = el("span", {
           position: "absolute",
@@ -8881,7 +8911,7 @@
         color: INK4,
         lineHeight: "1.2"
       }, wrap);
-      hook.textContent = "12×12'ye kadar her çarpım tablosunda ustalaş";
+      hook.textContent = "Mobil uygulama henüz yayında değil";
       const support = el("div", {
         textAlign: "center",
         marginTop: "-4px",
@@ -8890,23 +8920,26 @@
         color: PITCH,
         lineHeight: "1.3"
       }, wrap);
-      support.textContent = "14 mini oyun · çevrimdışı çalışır · sıfır reklam";
-      const link = el("a", { display: "block", cursor: "pointer" }, wrap);
-      const badge = el("img", {
+      support.textContent = "Web oyunu ücretsiz kalır";
+      const link = el("button", {
         display: "block",
-        width: "133px",
-        height: "auto",
-        filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.25))"
-      }, link);
-      badge.src = "../../assets/img/download-app-store.png";
-      badge.alt = "App Store'dan indir";
-      badge.draggable = false;
-      link.href = APP_URL;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.onclick = () => {
+        cursor: "pointer",
+        border: "none",
+        borderRadius: "999px",
+        background: "#4d2914",
+        color: "#fff",
+        fontWeight: "900",
+        fontSize: "15px",
+        fontFamily: "inherit",
+        padding: "10px 14px"
+      }, wrap);
+      link.type = "button";
+      link.textContent = "Haber listesine yazıl";
+      link.onclick = (ev) => {
+        ev.preventDefault();
         Sound.play("tap");
         Haptics.heavy();
+        openWaitlist("oyun_turu");
       };
       requestAnimationFrame(() => {
         wrap.style.transform = "scale(1)";
@@ -8932,7 +8965,7 @@
     }, col);
     btn.textContent = demoEnd ? "YENİDEN OYNA" : "DEVAM";
     const legacyLabel = el("span", { display: "none" }, btn);
-    legacyLabel.textContent = "NEXT ROUND";
+    legacyLabel.textContent = "SONRAKİ TUR";
     btn.onclick = () => {
       Sound.play("tap");
       Haptics.heavy();
@@ -9013,6 +9046,7 @@
     };
   }
   function gameOver(engine2) {
+    mpTrack("game_complete", { game_type: "lunapark", multiplication_table: mpTables(engine2) });
     artBackdrop(0.55);
     const col = el("div", {
       position: "absolute",
@@ -9088,23 +9122,6 @@
       opacity: "0",
       transition: "opacity 0.5s"
     }, col);
-    const unlock = el("a", { display: "block", cursor: "pointer" }, buttons);
-    const badge = el("img", {
-      display: "block",
-      width: "240px",
-      height: "auto",
-      filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.35))"
-    }, unlock);
-    badge.src = "../../assets/img/download-app-store.png";
-    badge.alt = "App Store'dan indir";
-    badge.draggable = false;
-    unlock.href = APP_URL;
-    unlock.target = "_blank";
-    unlock.rel = "noopener";
-    unlock.onclick = () => {
-      Sound.play("tap");
-      Haptics.heavy();
-    };
     const again = el("button", {
       width: "100%",
       padding: "17px 0",
@@ -9121,7 +9138,19 @@
     again.textContent = "YENİDEN OYNA \u25B6";
     again.onclick = () => {
       Haptics.heavy();
+      mpTrack("game_restart", { game_type: "lunapark", multiplication_table: mpTables(engine2) });
       engine2.startRun();
+    };
+    const unlock = el("a", {
+      display: "block", cursor: "pointer", color: "#fff",
+      fontSize: "15px", fontWeight: "800", textDecoration: "underline"
+    }, buttons);
+    unlock.textContent = "Ebeveynler: uygulama çıkınca haber ver";
+    unlock.href = "/uygulama/?kaynak=oyun_bitti";
+    unlock.onclick = (ev) => {
+      ev.preventDefault();
+      Sound.play("tap");
+      openWaitlist("oyun_bitti");
     };
     el("div", { height: "50px", flex: "none" }, col);
     void head.offsetWidth;
@@ -9337,9 +9366,8 @@
     }
   };
   var CORE_ASSETS = {
-    img: ["SplashBackground", "MathalleyLogo"],
+    img: ["SplashBackground", "logo"],
     sfx: [
-      "park",
       "tally",
       "gameover",
       "banner",
@@ -9355,7 +9383,7 @@
     if (!m) return [];
     return [...m.img.map(IMG), ...m.sfx.map(SFX)];
   }
-  var CACHE = "mathalley-assets-v7";
+  var CACHE = "mp-assets-v1";
   var warmed = /* @__PURE__ */ new Set();
   var freshReq = (u) => new Request(
     u + (u.includes("?") ? "&" : "?") + "v=" + CACHE,
@@ -9817,7 +9845,7 @@
       fontFamily: "inherit",
       cursor: "pointer"
     }, card);
-    resume.textContent = "RESUME \u25B6";
+    resume.textContent = "DEVAM ET \u25B6";
     resume.onclick = () => {
       Sound.play("tap");
       Haptics.heavy();
@@ -9879,7 +9907,7 @@
       transition: "transform 0.42s cubic-bezier(0.34,1.8,0.64,1), opacity 0.15s"
     });
     setTimeout(() => {
-      if (window.parent === window) Sound.play("park");
+      if (window.parent === window) Sound.play("banner");
       Haptics.heavy();
       glow.style.transform = "translate(-50%,-50%) scale(1)";
       glow.style.opacity = "1";

@@ -33,7 +33,7 @@ const RED = '#bf3829';     // hint red (0.75,0.22,0.16)
 const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 
 // the App Store funnel — the web build's one CTA (site splice)
-const APP_URL = 'https://apps.apple.com/us/app/multiplication-game-mathalley/id6794741245';
+const APP_URL = '/uygulama/?kaynak=oyun';
 
 // count-up a numeric value via requestAnimationFrame (eased, tabular)
 function countUp(node, to, { prefix = '', duration = 600 } = {}) {

@@ -3,8 +3,8 @@
 //
 // The site build is a lightbox arcade: loading bar (banks the shell, all
 // sfx, the opening track and the whole first round) → PLAY, whose tap is
-// the audio unlock → Mathalley splash, scored → straight into a run →
-// ROUND card → mini game → round tally → game over (App Store badge /
+// the audio unlock → splash, scored → straight into a run →
+// ROUND card → mini game → round tally → game over (haber listesi /
 // YENİDEN OYNA) → straight into the next run. No menu, no onboarding.
 //
 
@@ -391,7 +391,7 @@ function playSplash() {
   });
 
   setTimeout(() => {
-    if (window.parent === window) Sound.play('park');
+    if (window.parent === window) Sound.play('banner');
     Haptics.heavy();
     glow.style.transform = 'translate(-50%,-50%) scale(1)';
     glow.style.opacity = '1';

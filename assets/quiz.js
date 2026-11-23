@@ -10,7 +10,7 @@
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   function parseTables(spec) {
-    if (!spec) return [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    if (!spec) return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     if (spec.includes('-')) {
       const [lo, hi] = spec.split('-').map(Number);
       const out = [];
@@ -37,7 +37,7 @@
     root.innerHTML =
       '<div class="q"></div>' +
       '<div class="opts"></div>' +
-      '<div class="streak"></div>';
+      '<div class="streak" aria-live="polite"></div>';
     const qEl = root.querySelector('.q');
     const optsEl = root.querySelector('.opts');
     const streakEl = root.querySelector('.streak');
@@ -45,7 +45,7 @@
     function next() {
       locked = false;
       const a = pick(tables);
-      const b = 2 + Math.floor(Math.random() * 11);
+      const b = 1 + Math.floor(Math.random() * 10);
       const correct = a * b;
       qEl.textContent = a + ' × ' + b + ' = ?';
       const opts = new Set([correct]);
@@ -61,16 +61,21 @@
           locked = true;
           if (v === correct) {
             btn.classList.add('right');
+            btn.setAttribute('aria-label', 'Doğru, ' + v);
             streak++; best = Math.max(best, streak);
-            streakEl.textContent =
-              streak >= 3 ? '🔥 Seri: ' + streak + '!' : 'Seri: ' + streak;
-            setTimeout(next, 550);
+            streakEl.textContent = 'Doğru. Seri: ' + streak + '.';
+            setTimeout(next, 700);
           } else {
             btn.classList.add('wrong');
-            [...optsEl.children].find(c => Number(c.textContent) === correct)
-              ?.classList.add('right');
+            btn.setAttribute('aria-label', 'Yanlış, ' + v);
+            [...optsEl.children].forEach(c => {
+              if (Number(c.textContent) === correct) {
+                c.classList.add('right');
+                c.setAttribute('aria-label', 'Doğru cevap ' + correct);
+              }
+            });
             streak = 0;
-            streakEl.textContent = a + ' × ' + b + ' = ' + correct + ' — sıradakini dene!';
+            streakEl.textContent = 'Yanlış. ' + a + ' × ' + b + ' = ' + correct + '.';
             setTimeout(next, 1400);
           }
         };

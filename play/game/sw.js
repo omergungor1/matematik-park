@@ -3,7 +3,7 @@
 // (plus the shell) is served from Cache Storage once seen, so repeat visits
 // and repeat scenes are instant and the game works offline after one run.
 //
-const CACHE = 'mathalley-assets-v7';
+const CACHE = 'mp-assets-v1';
 const SHELL = ['index.html', 'sw.js'];
 
 self.addEventListener('install', e => {

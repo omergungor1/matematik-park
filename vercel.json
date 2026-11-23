@@ -1,0 +1,314 @@
+{
+  "redirects": [
+    {
+      "source": "/play",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/play/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/play/times-tables",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/play/times-tables/",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/play/multiplication",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/play/multiplication/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/play/1-times-table",
+      "destination": "/carpim-tablosu/1-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/1-times-table/",
+      "destination": "/carpim-tablosu/1-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/2-times-table",
+      "destination": "/carpim-tablosu/2-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/2-times-table/",
+      "destination": "/carpim-tablosu/2-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/3-times-table",
+      "destination": "/carpim-tablosu/3-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/3-times-table/",
+      "destination": "/carpim-tablosu/3-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/4-times-table",
+      "destination": "/carpim-tablosu/4-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/4-times-table/",
+      "destination": "/carpim-tablosu/4-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/5-times-table",
+      "destination": "/carpim-tablosu/5-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/5-times-table/",
+      "destination": "/carpim-tablosu/5-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/6-times-table",
+      "destination": "/carpim-tablosu/6-lar/",
+      "permanent": true
+    },
+    {
+      "source": "/play/6-times-table/",
+      "destination": "/carpim-tablosu/6-lar/",
+      "permanent": true
+    },
+    {
+      "source": "/play/7-times-table",
+      "destination": "/carpim-tablosu/7-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/7-times-table/",
+      "destination": "/carpim-tablosu/7-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/8-times-table",
+      "destination": "/carpim-tablosu/8-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/8-times-table/",
+      "destination": "/carpim-tablosu/8-ler/",
+      "permanent": true
+    },
+    {
+      "source": "/play/9-times-table",
+      "destination": "/carpim-tablosu/9-lar/",
+      "permanent": true
+    },
+    {
+      "source": "/play/9-times-table/",
+      "destination": "/carpim-tablosu/9-lar/",
+      "permanent": true
+    },
+    {
+      "source": "/play/10-times-table",
+      "destination": "/carpim-tablosu/10-lar/",
+      "permanent": true
+    },
+    {
+      "source": "/play/10-times-table/",
+      "destination": "/carpim-tablosu/10-lar/",
+      "permanent": true
+    },
+    {
+      "source": "/play/11-times-table",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/play/11-times-table/",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/play/12-times-table",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/play/12-times-table/",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/worksheets",
+      "destination": "/carpim-tablosu-pdf/",
+      "permanent": true
+    },
+    {
+      "source": "/worksheets/",
+      "destination": "/carpim-tablosu-pdf/",
+      "permanent": true
+    },
+    {
+      "source": "/worksheets/multiplication",
+      "destination": "/carpim-tablosu-pdf/",
+      "permanent": true
+    },
+    {
+      "source": "/worksheets/multiplication/",
+      "destination": "/carpim-tablosu-pdf/",
+      "permanent": true
+    },
+    {
+      "source": "/app",
+      "destination": "/uygulama/",
+      "permanent": true
+    },
+    {
+      "source": "/app/",
+      "destination": "/uygulama/",
+      "permanent": true
+    },
+    {
+      "source": "/best-times-tables-apps",
+      "destination": "/uygulama/",
+      "permanent": true
+    },
+    {
+      "source": "/best-times-tables-apps/",
+      "destination": "/uygulama/",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/how-to-learn-times-tables",
+      "destination": "/carpim-tablosu-ezberleme/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/how-to-learn-times-tables/",
+      "destination": "/carpim-tablosu-ezberleme/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multiplication-drills",
+      "destination": "/carpim-tablosu-testi/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multiplication-drills/",
+      "destination": "/carpim-tablosu-testi/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multiplication-times-table",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multiplication-times-table/",
+      "destination": "/carpim-tablosu/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multiplication-games",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multiplication-games/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/times-tables-game-free",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/times-tables-game-free/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/times-table-math-games",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/times-table-math-games/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/play-math-games",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/play-math-games/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/free-interactive-math-games",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/free-interactive-math-games/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/math-games-online-free",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/math-games-online-free/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/math-online-games-for-kids",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/math-online-games-for-kids/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/math-games-for-fun",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/math-games-for-fun/",
+      "destination": "/carpim-tablosu-oyunlari/",
+      "permanent": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /play/game/
+
+Sitemap: https://matematikpark.com/sitemap.xml
