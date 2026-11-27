@@ -453,7 +453,7 @@ function gridMini(products, color) {
 function probMini(problems, answers) {
   return '<span class="mini-probs">' + problems.map(function (p, i) {
     var label = answers ? p.a + " × " + p.b + " = " + p.answer : p.mode === "factor" ? p.a + " × __ = " + p.answer : p.a + " × " + p.b + " = __";
-    return "<span><b>" + (i + 1) + ".</b> " + label + "</span>";
+    return '<span><b class="qno">' + (i + 1) + "</b> " + label + "</span>";
   }).join("") + "</span>";
 }
 function factsMini() {

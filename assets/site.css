@@ -727,6 +727,20 @@ a.resource-card:hover {
   padding: 0.15em 0.3em;
   font-weight: 800;
 }
+.mini-probs > span { display: flex; align-items: center; gap: 0.28em; }
+.mini-probs .qno {
+  flex: none;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72em;
+  line-height: 1;
+  padding: 0;
+}
 .mini-facts { font-size: 0.72em; }
 .mini-facts b, .mini-cards small { color: var(--hot); }
 .mini-cards {

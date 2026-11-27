@@ -216,6 +216,22 @@
     this.op(num(x) + " " + num(y) + " " + num(w) + " " + num(h) + " re " + (paint === "S" ? "S" : "f"));
   };
 
+  PdfDoc.prototype.disk = function (cx, cyTop, r) {
+    var cy = A4H - cyTop;
+    var k = r * 0.5523;
+    function c(x1, y1, x2, y2, x3, y3) {
+      return num(x1) + " " + num(y1) + " " + num(x2) + " " + num(y2) + " " + num(x3) + " " + num(y3) + " c ";
+    }
+    this.op(
+      num(cx + r) + " " + num(cy) + " m " +
+      c(cx + r, cy + k, cx + k, cy + r, cx, cy + r) +
+      c(cx - k, cy + r, cx - r, cy + k, cx - r, cy) +
+      c(cx - r, cy - k, cx - k, cy - r, cx, cy - r) +
+      c(cx + k, cy - r, cx + r, cy - k, cx + r, cy) +
+      "f"
+    );
+  };
+
   PdfDoc.prototype.line = function (x1, y1Top, x2, y2Top, width) {
     this.op((width || 0.6) + " w");
     this.op(num(x1) + " " + num(A4H - y1Top) + " m " + num(x2) + " " + num(A4H - y2Top) + " l S");
@@ -625,20 +641,14 @@
     return y + 12;
   }
 
-  function nameLine(doc, y) {
-    doc.fill(0.3, 0.16, 0.08);
-    doc.text("Ad Soyad: ____________________    Sınıf: __________    Tarih: ______________", 36, y, 11, { maxWidth: A4W - 72 });
-    return y + 22;
-  }
-
   function drawProblems(doc, problems, y, withAnswers, bottom) {
     bottom = bottom || (A4H - 36);
     var cols = 2;
     var gap = 8;
     var rows = Math.ceil(problems.length / cols);
     var avail = Math.max(12, bottom - y);
-    var rowH = Math.min(40, avail / rows);
-    var size = rowH >= 28 ? 13 : rowH >= 22 ? 11 : 9;
+    var rowH = Math.min(64, avail / rows);
+    var size = rowH >= 32 ? 14 : rowH >= 24 ? 12 : 10;
     var colW = (A4W - 72 - gap) / cols;
     var i = 0;
     for (var r = 0; r < rows; r++) {
@@ -650,12 +660,22 @@
         if (withAnswers) label = p.a + " × " + p.b + " = " + p.answer;
         else if (p.mode === "factor") label = p.a + " × ____ = " + p.answer;
         else label = p.a + " × " + p.b + " = ____";
+        var boxH = Math.max(12, rowH - 4);
         doc.fill(1, 0.98, 0.94);
-        doc.rect(x, yy, colW, Math.max(12, rowH - 4), "f");
+        doc.rect(x, yy, colW, boxH, "f");
         doc.stroke(0.85, 0.7, 0.35);
-        doc.rect(x, yy, colW, Math.max(12, rowH - 4), "S");
+        doc.rect(x, yy, colW, boxH, "S");
+        var nSize = size >= 13 ? 8 : 7;
+        var badge = nSize * 2.15;
+        var numText = String(i + 1);
+        var cx = x + 5 + badge / 2;
+        var cy = yy + boxH / 2;
+        doc.fill(1, 0.831, 0.302);
+        doc.disk(cx, cy, badge / 2);
         doc.fill(0.3, 0.16, 0.08);
-        doc.text((i + 1) + ".   " + label, x + 8, yy + 3, size, { maxWidth: colW - 16 });
+        var nw = doc.widthOf(numText, nSize);
+        doc.text(numText, cx - nw / 2, cy - nSize * 0.72, nSize, { maxWidth: nw + 1 });
+        doc.text(label, x + badge + 10, yy + (boxH - size) / 2, size, { maxWidth: colW - badge - 16 });
       }
     }
     return y + rows * rowH;
@@ -667,8 +687,7 @@
     if (options.logo) doc.logoImage = await prepareLogo(options.logo);
     doc.addPage();
     var title = options.title || "Çarpım Tablosu Çalışma Kâğıdı";
-    var y = brandHead(doc, title, "Adını yaz ve işlemleri çöz");
-    y = nameLine(doc, y);
+    var y = brandHead(doc, title);
     var problems = options.problems || buildProblems(options);
     var answerRoom = options.answerKey ? 36 : 0;
     drawProblems(doc, problems, y, false, A4H - 36 - answerRoom);
