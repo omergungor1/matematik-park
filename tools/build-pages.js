@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const MpPdf = require("../assets/pdf.js");
 
 const root = path.join(__dirname, "..");
 const config = Function("window", fs.readFileSync(path.join(root, "assets/site-config.js"), "utf8") + "\nreturn window.MP_CONFIG;")({});
@@ -104,6 +105,21 @@ function strip(html) { return String(html).replace(/<[^>]+>/g, ""); }
 function waitlistCta(source, label) {
   return '<a class="btn btn-play js-waitlist" data-source="' + esc(source) + '" href="/uygulama/">' + esc(label || "Uygulama çıkınca haber ver") + "</a>";
 }
+function playIcon() {
+  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>';
+}
+function phoneIcon() {
+  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17.5" r="1" fill="currentColor"/></svg>';
+}
+function storeBadge(source) {
+  return '<a class="store-badge js-waitlist" data-source="' + esc(source) + '" href="/uygulama/">' + phoneIcon() + "<span><small>Mobil uygulama</small><b>Ücretsiz indir</b></span></a>";
+}
+function sheetIcon() {
+  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3.5h7l5 5V20.5H7z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 3.5V8.5h5M9.5 13h7M9.5 17h5"/></svg>';
+}
+function resourceCard(href, title, text) {
+  return '<a class="resource-card" href="' + href + '"><span class="mark">' + sheetIcon() + "</span><h3>" + esc(title) + "</h3><p>" + esc(text) + '</p><span class="go">İncele</span></a>';
+}
 
 const NAV = [
   ["/", "Ana Sayfa"],
@@ -146,7 +162,7 @@ function layout(spec) {
     : "";
   return "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + esc(spec.title) + "</title>\n<meta name=\"description\" content=\"" + esc(spec.description) + "\">\n<link rel=\"canonical\" href=\"" + canonical + "\">\n<meta name=\"robots\" content=\"" + (spec.robots || "index,follow") + "\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:locale\" content=\"tr_TR\">\n<meta property=\"og:site_name\" content=\"MatematikPark\">\n<meta property=\"og:title\" content=\"" + esc(spec.title) + "\">\n<meta property=\"og:description\" content=\"" + esc(spec.description) + "\">\n<meta property=\"og:url\" content=\"" + canonical + "\">\n<meta property=\"og:image\" content=\"" + site + "/assets/img/logo.png\">\n<meta property=\"og:image:width\" content=\"666\">\n<meta property=\"og:image:height\" content=\"375\">\n<meta name=\"twitter:card\" content=\"summary\">\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"32x32\">\n<link rel=\"icon\" type=\"image/png\" href=\"/assets/img/favicon-32.png\" sizes=\"32x32\">\n<link rel=\"apple-touch-icon\" href=\"/assets/img/apple-touch-icon.png\">\n" + gsc + "\n<link rel=\"stylesheet\" href=\"/assets/site.css\">\n" + ld.map(function (obj) {
     return '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, "\\u003c") + "</script>";
-  }).join("\n") + "\n</head>\n<body>\n" + gtm + "\n<a class=\"skip\" href=\"#icerik\">İçeriğe geç</a>\n<header class=\"site-header\"><div class=\"bar\">\n<a class=\"logo\" href=\"/\" aria-label=\"MatematikPark ana sayfa\"><img class=\"brand-logo\" src=\"/assets/img/logo.png\" alt=\"\" width=\"666\" height=\"375\"></a>\n<nav id=\"site-nav\" aria-label=\"Ana menü\">" + nav + "</nav>\n<a class=\"cta head-cta js-waitlist\" data-source=\"menu\" href=\"/uygulama/\">Uygulama</a>\n<button class=\"nav-toggle\" type=\"button\" aria-expanded=\"false\" aria-controls=\"site-nav\" aria-label=\"Menü\">☰</button>\n</div></header>\n<main id=\"icerik\">\n" + (crumbs ? '<nav class="crumbs wrap" aria-label="Sayfa yolu">' + crumbs + "</nav>" : "") + "\n" + spec.body + "\n</main>\n" + footer() + "\n<script src=\"/assets/site-config.js\"></script>\n<script src=\"/assets/analytics.js\"></script>\n<script src=\"/assets/site.js\" defer></script>\n" + scripts + "\n</body>\n</html>\n";
+  }).join("\n") + "\n</head>\n<body>\n" + gtm + "\n<a class=\"skip\" href=\"#icerik\">İçeriğe geç</a>\n<header class=\"site-header\"><div class=\"bar\">\n<a class=\"logo\" href=\"/\" aria-label=\"MatematikPark ana sayfa\"><img class=\"brand-logo\" src=\"/assets/img/logo.png\" alt=\"\" width=\"666\" height=\"375\"></a>\n<nav id=\"site-nav\" aria-label=\"Ana menü\">" + nav + "</nav>\n<a class=\"store-badge head-cta js-waitlist\" data-source=\"menu\" href=\"/uygulama/\">" + phoneIcon() + "<span><small>Mağazadan</small><b>Telefona indir</b></span></a>\n<button class=\"nav-toggle\" type=\"button\" aria-expanded=\"false\" aria-controls=\"site-nav\" aria-label=\"Menü\">☰</button>\n</div></header>\n<main id=\"icerik\">\n" + (crumbs ? '<nav class="crumbs wrap" aria-label="Sayfa yolu">' + crumbs + "</nav>" : "") + "\n" + spec.body + "\n</main>\n" + footer() + "\n<script src=\"/assets/site-config.js\"></script>\n<script src=\"/assets/analytics.js\"></script>\n<script src=\"/assets/site.js\" defer></script>\n" + scripts + "\n</body>\n</html>\n";
 }
 
 function footer() {
@@ -207,6 +223,14 @@ function factsTable(n) {
   }
   return '<table class="times-table"><tbody>' + rows + "</tbody></table>";
 }
+function gameMount(table) {
+  const lock = table ? ' data-table="' + table + '"' : "";
+  return '<div id="game-mount" data-src="/play/game/index.html" data-title="MatematikPark çarpım tablosu oyunu"' + lock + '>' +
+    '<div class="game-shell"><div class="game-frame">' +
+    '<button type="button" class="game-poster" style="background-image:url(\'/assets/img/LaunchBackground.png\')">' +
+    '<img class="poster-logo" src="/assets/img/logo.png" alt="" width="666" height="375"><span class="poster-btn">Oyunu Başlat</span></button>' +
+    "</div></div></div>";
+}
 function gridHtml() {
   let head = '<tr><th scope="col">×</th>';
   for (let i = 1; i <= 10; i++) head += '<th scope="col">' + i + "</th>";
@@ -239,7 +263,7 @@ function writePage(spec) {
 
 function homeBody() {
   const games = GAMES.map(function (g) {
-    return '<article class="game-card"><img src="/assets/img/' + g[3] + '" alt="" width="74" height="74" loading="lazy"><b>' + esc(g[1]) + "</b><small>" + esc(g[2]) + '</small><a class="btn btn-secondary" href="/carpim-tablosu-oyunlari/?oyun=' + g[0] + '">Hemen Oyna</a></article>';
+    return '<article class="game-card"><img src="/assets/img/' + g[3] + '" alt="" width="74" height="74" loading="lazy"><b>' + esc(g[1]) + "</b><small>" + esc(g[2]) + "</small></article>";
   }).join("");
   return `
 <section class="hero"><div class="wrap">
@@ -248,28 +272,39 @@ function homeBody() {
 <h1>Çarpım Tablosunu Oyun Oynayarak Öğren!</h1>
 <p class="sub">Eğlenceli matematik oyunları, interaktif çarpım tabloları ve ücretsiz çalışma kâğıtları MatematikPark'ta!</p>
 <div class="btn-row">
-<a class="btn btn-play" href="/carpim-tablosu-oyunlari/">Ücretsiz Oyna</a>
-<a class="btn btn-secondary" href="/carpim-tablosu/">Çarpım Tablosunu Öğren</a>
-<a class="btn btn-secondary" href="/carpim-tablosu-pdf/">Ücretsiz PDF İndir</a>
+<a class="btn btn-play" href="/carpim-tablosu-oyunlari/">Ücretsiz Oyna ${playIcon()}</a>
+${storeBadge("anasayfa")}
 </div></div></section>
+<div class="marquee-band" id="game-marquee" aria-hidden="true"></div>
 <section class="wrap"><h2>Çarpım tablosu oyunları</h2>
-<p class="section-intro">Aşağıdaki kartlar sitede gerçekten oynanan mini oyunlardır. Hemen Oyna, oyunu seçili açar.</p>
+<p class="section-intro">Aşağıdaki kartlar sitede oynanan mini oyunlardır. Turda hangisinin geleceği oyunun içinde belirlenir.</p>
 <div class="grid grid-games">${games}</div>
-<p><a href="/carpim-tablosu-oyunlari/">Tüm çarpım tablosu oyunları</a></p></section>
+<p class="more-row"><a class="btn btn-secondary" href="/carpim-tablosu-oyunlari/">${playIcon()} Tüm çarpım tablosu oyunları</a></p></section>
+<section class="app-band"><div class="wrap"><h2>MatematikPark telefonunda da seninle</h2>
+<p>Webdeki oyunlar ücretsizdir ve hesap istemez. Mobil uygulama henüz mağazada değildir; düğme haber listesini açar.</p>
+<div class="shots">
+<img src="/assets/img/screen-1.webp" alt="Çarpım sorusu soran pens oyunu ekranı" width="240" height="519" loading="lazy">
+<img src="/assets/img/screen-2d.webp" alt="Ördek ödülü, şeker sayma ve kasa ekranları" width="240" height="519" loading="lazy">
+<img src="/assets/img/screen-3.webp" alt="Tur sonunda açılan peluş ödül" width="240" height="519" loading="lazy">
+</div>
+<div class="btn-row">${storeBadge("anasayfa-ekran")}</div></div></section>
 <section class="wrap"><h2>Çarpım tablosu: 1'den 10'a</h2>
 <p>İstediğin sayının sayfasına git. Her sayfada tablo, örnek ve kısa alıştırma var.</p>
 ${tiles()}</section>
+<section class="wrap learn-band"><h2>Tabloyu öğren, kâğıda dök</h2>
+<p>Oyundan sonra tabloyu okuyabilir veya aynı çalışmayı PDF olarak indirebilirsin.</p>
+<div class="btn-row">
+<a class="btn btn-secondary" href="/carpim-tablosu/">Çarpım Tablosunu Öğren</a>
+<a class="btn btn-secondary" href="/carpim-tablosu-pdf/">Ücretsiz PDF İndir</a>
+</div></section>
 <section class="wrap"><h2>Öğretmenler İçin Ücretsiz Çarpım Tablosu Etkinlikleri</h2>
 <div class="resource-grid">
-<a class="resource-card" href="/carpim-tablosu-pdf/#poster"><h3>Çarpım posteri</h3><p>Renkli ve siyah-beyaz 1'den 10'a poster.</p></a>
-<a class="resource-card" href="/carpim-tablosu-pdf/#calisma"><h3>Çalışma kâğıtları</h3><p>Sayıya özel ve karışık alıştırmalar.</p></a>
-<a class="resource-card" href="/carpim-tablosu-pdf/#bos"><h3>Boş çarpım tablosu</h3><p>Öğrencinin kendisinin doldurduğu ızgara.</p></a>
-<a class="resource-card" href="/carpim-tablosu-pdf/#kartlar"><h3>Çarpım kartları</h3><p>Kesilebilir soru kartları ve cevap yüzü.</p></a>
+${resourceCard("/carpim-tablosu-pdf/#poster", "Çarpım posteri", "Renkli ve siyah-beyaz 1'den 10'a poster.")}
+${resourceCard("/carpim-tablosu-pdf/#calisma", "Çalışma kâğıtları", "Sayıya özel ve karışık alıştırmalar.")}
+${resourceCard("/carpim-tablosu-pdf/#bos", "Boş çarpım tablosu", "Öğrencinin kendisinin doldurduğu ızgara.")}
+${resourceCard("/carpim-tablosu-pdf/#kartlar", "Çarpım kartları", "Kesilebilir soru kartları ve cevap yüzü.")}
 </div>
 <p><a class="btn btn-play" href="/ogretmenler/">Ücretsiz Materyalleri İncele</a></p></section>
-<section class="wrap"><h2>MatematikPark Telefonunda da Seninle!</h2>
-<p>Web sitesindeki oyunlar ve PDF'ler ücretsizdir, hesap istemez. Mobil uygulama henüz yayında değildir. Çıkınca haber vermemizi istersen e-posta bırak; liste yetişkinler içindir.</p>
-<div class="btn-row">${waitlistCta("anasayfa")}</div></section>
 <section class="wrap"><h2>Neden oyunla çalışılır?</h2>
 <div class="steps-row">
 <div class="step-card"><b>Oyunla öğrenme</b><p>Soru, oyunun hareketine bağlıdır. Pens, balık ya da tren doğru cevapla ilerler.</p></div>
@@ -286,13 +321,6 @@ function gamesBody() {
     NUMBERS.map(function (n) {
       return '<button type="button" data-tables="' + n.n + '">' + n.n + "</button>";
     }).join("") + "</div>";
-  const gamePicks = '<div class="picker" role="group" aria-label="Mini oyun seç"><button type="button" data-oyun="" aria-pressed="true">Lunapark sırası</button>' +
-    GAMES.map(function (g) {
-      return '<button type="button" data-oyun="' + g[0] + '">' + esc(g[1]) + "</button>";
-    }).join("") + "</div>";
-  const cards = GAMES.map(function (g) {
-    return '<article class="game-card"><img src="/assets/img/' + g[3] + '" alt="" width="74" height="74" loading="lazy"><b>' + esc(g[1]) + "</b><small>" + esc(g[2]) + '</small></article>';
-  }).join("");
   const nudge = '<aside id="app-nudge" class="nudge" hidden><h2>Ebeveynler için</h2><p>Oyun turu bitti. Webdeki oyun ücretsiz kalır. Mobil uygulama henüz yayında değil; çıkınca haber listesine yazılabilir.</p><div class="btn-row">' + waitlistCta("oyunlar") + '</div><button type="button" id="app-nudge-close">Kapat</button></aside>';
   const faq = [
     { q: "Çarpım tablosu oyunu nasıl oynanır?", a: "Oyunu Başlat'a dokun. Bir çarpma sorusu gelir. Mini oyuna göre doğru cevaba dokunur, yumruk atar, balığı seçer veya sayıyı yazarsın. Doğru cevap oyunu ilerletir. Yanlış cevapta bir can gider. Tur bitince puan görünür." },
@@ -301,14 +329,10 @@ function gamesBody() {
   ];
   return `
 <section class="wrap"><h1>Ücretsiz Çarpım Tablosu Oyunları</h1>
-<p class="section-intro">Kayıt yok. Oyun tarayıcıda açılır. İstersen önce tabloyu veya mini oyunu seç.</p>
-<div id="game-mount" data-src="/play/game/index.html" data-title="MatematikPark çarpım tablosu oyunu">
-<div class="game-shell"><div class="game-frame">
-<button type="button" class="game-poster" style="background-image:url('/assets/img/LaunchBackground.png')"><img class="poster-logo" src="/assets/img/logo.png" alt="" width="666" height="375"><span class="poster-btn">Oyunu Başlat</span></button>
-</div></div></div>
+<p class="section-intro">Kayıt yok. Oyun tarayıcıda açılır. İstersen önce bir çarpım tablosu seç. Mini oyun her turda kendiliğinden gelir.</p>
+${gameMount()}
 ${picks}
-${gamePicks}
-<p class="game-note">Bir mini oyun seçersen tur boyunca o sahne kullanılır. Lunapark sırası, oyunun kendi turunu kurar. Puan, can ve yeniden oyna oyun ekranındadır.</p>
+<p class="game-note">Mini oyun tur boyunca kendiliğinden değişir. Puan, can ve yeniden oyna oyun ekranındadır.</p>
 ${nudge}
 </section>
 <section class="wrap prose"><h2>Çarpım Tablosu Oyunu Nasıl Oynanır?</h2>
@@ -344,6 +368,9 @@ function hubBody() {
 <section class="wrap"><h1>Çarpım Tablosu: 1'den 10'a Öğren ve Oyna</h1>
 <p>Çarpma, tekrarlı toplamadır. 4 × 3, 4 + 4 + 4 demektir ve 12 eder. Aşağıdaki ızgarada satır ile sütunun kesiştiği kutu o çarpımdır.</p>
 ${gridHtml()}
+<h2>Çarpım tablosu oyunu</h2>
+<p>Sorular 1'den 10'a karışık gelir. Mini oyun her turda kendiliğinden seçilir.</p>
+${gameMount()}
 <h2>Sayı sayı çarpım tablosu</h2>
 ${tiles()}
 <h2>Çarpma ne işe yarar?</h2>
@@ -376,6 +403,9 @@ function numberBody(info) {
 <h1>${esc(info.name)} Çarpım Tablosu</h1>
 <p>${esc(info.lead)}</p>
 ${factsTable(info.n)}
+<h2>${esc(info.name)} ile oyna</h2>
+<p>Sorular yalnız ${info.n} çarpım tablosundan gelir. Mini oyun her turda değişir.</p>
+${gameMount(info.n)}
 <h2>Görerek öğren</h2>
 <p>${esc(info.pattern)}</p>
 <p>${esc(info.repeated)}</p>
@@ -385,7 +415,6 @@ ${factsTable(info.n)}
 <p>${esc(info.hard)}</p>
 <h2>Bu tablodan sorular</h2>
 <div class="quiz" data-tables="${info.n}"></div>
-<p><a class="btn btn-play" href="/carpim-tablosu-oyunlari/?tablo=${info.n}">${esc(info.name)} ile oyna</a></p>
 <h2>Yazdır ve komşu tablolar</h2>
 <p><a href="/carpim-tablosu-pdf/#tablo-${info.n}">${esc(info.name)} çalışma kâğıdını indir</a></p>
 <p>${related}</p>
@@ -394,35 +423,100 @@ ${factsTable(info.n)}
 }
 
 const pdfItems = [
-  ["poster", "renkli-carpim-tablosu-posteri.pdf", "Renkli çarpım tablosu posteri", "1'den 10'a sonuçları dolu A4 poster. Mürekkep için zemin açık renktir."],
-  ["poster", "siyah-beyaz-carpim-tablosu.pdf", "Siyah-beyaz çarpım tablosu", "Aynı poster, renk kullanmadan."],
-  ["bos", "bos-carpim-tablosu.pdf", "Boş çarpım tablosu", "Başlıklar durur, çarpımlar boştur. Öğrenci kutuları doldurur."],
-  ["calisma", "carpim-tablolari-1-10.pdf", "1'den 10'a tablolar", "Her sayının 1'den 10'a işlemleri tek listede."],
-  ["calisma", "karisik-carpma-alistirmalari.pdf", "Karışık çarpma alıştırmaları", "40 soru. Dosyanın devamında cevap anahtarı var."],
-  ["kartlar", "carpim-kartlari.pdf", "Çarpım kartları", "1×1'den 10×10'a soru kartları. Cevap yüzü dosyanın ikinci bölümündedir."],
-  ["calisma", "carpim-tablosu-testi.pdf", "Yazdırılabilir çarpma testi", "20 soruluk kâğıt test. Cevaplar ayrı dosyadadır."],
-  ["calisma", "carpim-tablosu-testi-cevap-anahtari.pdf", "Testin cevap anahtarı", "Yazdırılabilir test ile aynı soruların sonuçları."]
+  ["poster", "renkli-carpim-tablosu-posteri.pdf", "Renkli çarpım tablosu posteri", "1'den 10'a sonuçları dolu A4 poster. Tek sayfa.", "poster-color"],
+  ["poster", "siyah-beyaz-carpim-tablosu.pdf", "Siyah-beyaz çarpım tablosu", "Aynı poster, renk kullanmadan. Tek sayfa.", "poster-bw"],
+  ["bos", "bos-carpim-tablosu.pdf", "Boş çarpım tablosu", "Başlıklar durur, çarpımları öğrenci yazar. Tek sayfa.", "blank"],
+  ["calisma", "carpim-tablolari-1-10.pdf", "1'den 10'a tablolar", "Her sayının 1'den 10'a işlemleri tek sayfada.", "facts"],
+  ["calisma", "karisik-carpma-alistirmalari.pdf", "Karışık çarpma alıştırmaları", "24 karışık soru, tek sayfa.", "mixed"],
+  ["kartlar", "carpim-kartlari.pdf", "Çarpım kartları", "12 kesilebilir kart. Cevap kartın altındadır.", "cards"],
+  ["calisma", "carpim-tablosu-testi.pdf", "Yazdırılabilir çarpma testi", "20 soruluk test, tek sayfa.", "test"]
 ];
+
+function paperPreview(body) {
+  return '<span class="pdf-sheet"><span class="pdf-sheet-logo"><img src="/assets/img/logo.png" alt=""></span><span class="pdf-sheet-body">' + body + '</span><span class="pdf-sheet-foot">matematikpark.com</span></span>';
+}
+function gridMini(products, color) {
+  var html = '<span class="mini-grid' + (color ? " is-color" : "") + '">';
+  for (var r = 0; r <= 10; r++) {
+    for (var c = 0; c <= 10; c++) {
+      var t = "";
+      var hd = r === 0 || c === 0;
+      if (r === 0 && c === 0) t = "×";
+      else if (r === 0) t = String(c);
+      else if (c === 0) t = String(r);
+      else if (products) t = String(r * c);
+      html += '<i class="' + (hd ? "hd" : "") + '">' + t + "</i>";
+    }
+  }
+  return html + "</span>";
+}
+function probMini(problems, answers) {
+  return '<span class="mini-probs">' + problems.map(function (p, i) {
+    var label = answers ? p.a + " × " + p.b + " = " + p.answer : p.mode === "factor" ? p.a + " × __ = " + p.answer : p.a + " × " + p.b + " = __";
+    return "<span><b>" + (i + 1) + ".</b> " + label + "</span>";
+  }).join("") + "</span>";
+}
+function factsMini() {
+  var html = '<span class="mini-facts">';
+  for (var a = 1; a <= 10; a++) {
+    var bits = [];
+    for (var b = 1; b <= 10; b++) bits.push(a + "×" + b + "=" + (a * b));
+    html += "<span><b>" + a + "</b> " + bits.join(" ") + "</span>";
+  }
+  return html + "</span>";
+}
+function cardsMini() {
+  var pairs = [[2, 5], [3, 4], [4, 7], [5, 6], [5, 8], [6, 7], [6, 9], [7, 8], [8, 4], [8, 9], [9, 6], [10, 7]];
+  return '<span class="mini-cards">' + pairs.map(function (pair) {
+    return "<span><b>" + pair[0] + " × " + pair[1] + "</b><small>" + (pair[0] * pair[1]) + "</small></span>";
+  }).join("") + "</span>";
+}
+function previewFor(kind, n) {
+  if (kind === "poster-color") return gridMini(true, true);
+  if (kind === "poster-bw") return gridMini(true, false);
+  if (kind === "blank") return gridMini(false, true);
+  if (kind === "facts") return factsMini();
+  if (kind === "cards") return cardsMini();
+  if (kind === "mixed") return probMini(MpPdf.buildProblems({ tables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 24, format: "result", shuffle: true, seed: 42 }), false);
+  if (kind === "test") return probMini(MpPdf.buildProblems({ tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], count: 20, format: "result", shuffle: true, seed: 77 }), false);
+  return probMini(MpPdf.buildProblems({ tables: [n], count: 20, format: "mixed", shuffle: true, seed: 1000 + n }), false);
+}
+function pdfCard(id, file, title, blurb, inner) {
+  return '<article class="pdf-card"' + (id ? ' id="' + id + '"' : "") + ">" +
+    '<button type="button" class="pdf-shot" aria-label="' + esc(title) + ' önizlemesi">' + paperPreview(inner) + "</button>" +
+    "<h3>" + esc(title) + "</h3><p>" + esc(blurb) + "</p>" +
+    '<div class="pdf-actions"><button type="button" class="btn btn-secondary pdf-open">Önizle</button>' +
+    '<a class="btn btn-play" href="/pdf/' + file + '" download data-pdf="' + esc(file) + '">PDF indir</a></div></article>';
+}
 
 function pdfBody() {
   const seen = {};
   const blocks = pdfItems.map(function (item) {
-    const idattr = seen[item[0]] ? "" : (seen[item[0]] = "1", ' id="' + item[0] + '"');
-    return "<article class=\"pdf-card\"" + idattr + "><h3>" + esc(item[2]) + "</h3><p>" + esc(item[3]) + '</p><a class="btn btn-secondary" href="/pdf/' + item[1] + '" download data-pdf="' + esc(item[1]) + '">PDF indir</a></article>';
+    const id = seen[item[0]] ? "" : (seen[item[0]] = item[0]);
+    return pdfCard(id, item[1], item[2], item[3], previewFor(item[4]));
   }).join("");
   const per = NUMBERS.map(function (n) {
     const file = "carpim-tablosu-" + n.n + "-calisma.pdf";
-    return '<article class="pdf-card" id="tablo-' + n.n + '"><h3>' + esc(n.name) + " çalışma kâğıdı</h3><p>20 soru, yalnız " + n.n + " çarpım tablosu. Sonuç ya da çarpan boş olabilir.</p><a class=\"btn btn-secondary\" href=\"/pdf/" + file + "\" download data-pdf=\"" + file + "\">PDF indir</a></article>";
+    return pdfCard("tablo-" + n.n, file, n.name + " çalışma kâğıdı", "20 soru, yalnız " + n.n + " çarpım tablosu. Tek sayfa.", previewFor("sheet", n.n));
   }).join("");
   return `
-<section class="wrap"><h1>Ücretsiz Çarpım Tablosu PDF ve Çalışma Kâğıtları</h1>
-<p>Dosyalar A4'tür. Kayıt, e-posta ve ödeme yoktur. İndir düğmesi gerçek PDF açar.</p>
+<section class="wrap pdf-page"><p class="kicker">Ücretsiz A4</p>
+<h1>Ücretsiz Çarpım Tablosu PDF ve Çalışma Kâğıtları</h1>
+<p class="section-intro">Her kâğıt tek sayfadır. Üstte logo, altta matematikpark.com yazar. Küçük görünüme dokun, büyük önizlemeyi aç, sonra indir.</p>
 <div class="pdf-grid">${blocks}</div>
 <h2>Sayıya göre çalışma kâğıtları</h2>
 <div class="pdf-grid">${per}</div>
-<p>Kendi soru sayını ve tablolarını seçmek için <a href="/ogretmenler/calisma-kagidi-olusturucu/">çalışma kâğıdı oluşturucuyu</a> kullan. Sınıfta kullanmak serbesttir; koşullar <a href="/kullanim-kosullari/">kullanım koşullarında</a>.</p>
-<p><a href="/carpim-tablosu-oyunlari/?kaynak=qr">PDF'deki bağlantı ücretsiz oyuna gider.</a></p>
-</section>`;
+<dialog class="pdf-lightbox">
+<div class="pdf-lightbox-bar"><b class="pdf-lightbox-title"></b><button type="button" class="pdf-lightbox-close" aria-label="Kapat">✕</button></div>
+<div class="pdf-lightbox-stage"></div>
+<a class="btn btn-play pdf-lightbox-dl" href="/carpim-tablosu-pdf/" download>PDF indir</a>
+</dialog>
+</section>
+<section class="pdf-cta"><div class="wrap">
+<h2>Kendi çalışma kâğıdını oluştur</h2>
+<p>Tabloyu ve soru sayısını sen seç. Kâğıt bu cihazda, tek sayfa olarak hazırlanır.</p>
+<a class="btn btn-play" href="/ogretmenler/calisma-kagidi-olusturucu/">Çalışma kâğıdı oluştur</a>
+</div></section>`;
 }
 
 function teacherBody() {
@@ -430,10 +524,10 @@ function teacherBody() {
 <section class="wrap"><h1>Öğretmenler İçin Ücretsiz Çarpım Tablosu Materyalleri</h1>
 <p>Posterler, çalışma kâğıtları ve tarayıcı oyunu eğitim amacıyla ücretsizdir. Öğrenci hesabı gerekmez. Yeniden satış ve materyali kendi ürünün gibi yayımlamak <a href="/kullanim-kosullari/">kullanım koşullarına</a> bağlıdır.</p>
 <div class="resource-grid">
-<a class="resource-card" href="/carpim-tablosu-pdf/"><h3>Yazdırılabilir kâğıtlar</h3><p>Poster, boş tablo, test ve cevap anahtarı.</p></a>
-<a class="resource-card" href="/carpim-tablosu-pdf/#poster"><h3>Sınıf posterleri</h3><p>Renkli veya siyah-beyaz 1'den 10'a tablo.</p></a>
-<a class="resource-card" href="/carpim-tablosu-oyunlari/"><h3>Akıllı tahta oyunu</h3><p>Oyun tarayıcıda tam ekran açılır. Kurulum yoktur.</p></a>
-<a class="resource-card" href="/ogretmenler/calisma-kagidi-olusturucu/"><h3>Çalışma kâğıdı oluşturucu</h3><p>Tablo, soru sayısı ve cevap anahtarını sen seç.</p></a>
+${resourceCard("/carpim-tablosu-pdf/", "Yazdırılabilir kâğıtlar", "Poster, boş tablo, test ve sayıya göre çalışma kâğıdı.")}
+${resourceCard("/carpim-tablosu-pdf/#poster", "Sınıf posterleri", "Renkli veya siyah-beyaz 1'den 10'a tablo.")}
+${resourceCard("/carpim-tablosu-oyunlari/", "Akıllı tahta oyunu", "Oyun tarayıcıda tam ekran açılır. Kurulum yoktur.")}
+${resourceCard("/ogretmenler/calisma-kagidi-olusturucu/", "Çalışma kâğıdı oluşturucu", "Tabloyu ve soru sayısını sen seç, tek sayfa PDF indir.")}
 </div>
 <h2>Tabloya göre etkinlik</h2>
 ${tiles()}
@@ -445,57 +539,72 @@ ${tiles()}
 
 function generatorBody() {
   const checks = NUMBERS.map(function (n) {
-    return '<label><input type="checkbox" name="tablo" value="' + n.n + '"' + (n.n <= 5 ? " checked" : "") + "> " + n.n + "</label>";
+    return choice("checkbox", "tablo", n.n, String(n.n), n.n <= 5, false);
+  }).join("");
+  const counts = [["10", "10 soru", false], ["20", "20 soru", true]].map(function (row) {
+    return choice("radio", "adet", row[0], row[1], row[2], true);
+  }).join("");
+  const modes = [["result", "Sonuç boş", true], ["factor", "Çarpan boş", false], ["mixed", "Karışık", false]].map(function (row) {
+    return choice("radio", "bicim", row[0], row[1], row[2], true);
   }).join("");
   return `
-<section class="wrap"><h1>Çalışma Kâğıdı Oluşturucu</h1>
-<p>Seçtiklerin bu cihazda PDF'e dönüşür. Öğrenci adı, sınıf ve tarih kâğıtta boş satırdır; siteye yazılmaz ve gönderilmez.</p>
-<form id="sheet-form" class="form-grid">
-<fieldset class="checks"><legend>Çarpım tabloları</legend>${checks}</fieldset>
-<label>Soru sayısı
-<select name="adet"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></label>
-<label>Biçim
-<select name="bicim">
-<option value="result">Sonuç boş (3 × 4 = ____)</option>
-<option value="factor">Çarpan boş (3 × ____ = 12)</option>
-<option value="mixed">Karışık</option>
-</select></label>
-<label><input type="checkbox" name="karisik" checked> Soruları karıştır</label>
-<fieldset><legend>Görünüm</legend>
-<label><input type="radio" name="renk" value="renkli"> Renkli başlık</label>
-<label><input type="radio" name="renk" value="sb" checked> Siyah-beyaz</label>
-</fieldset>
-<label><input type="checkbox" name="cevap" checked> Ayrı cevap anahtarı ekle</label>
-<button class="btn btn-play" type="submit">PDF Oluştur ve İndir</button>
+<section class="wrap sheet-maker"><p class="kicker">Öğretmen</p>
+<h1>Çalışma Kâğıdı Oluşturucu</h1>
+<p class="section-intro">Seçtiklerin bu cihazda PDF'e dönüşür. Öğrenci adı, sınıf ve tarih kâğıtta boş satırdır; siteye yazılmaz.</p>
+<form id="sheet-form" class="sheet-form">
+<fieldset><legend>Çarpım tabloları</legend><div class="chip-row">${checks}</div></fieldset>
+<div class="sheet-split">
+<fieldset><legend>Soru sayısı</legend><div class="chip-row">${counts}</div></fieldset>
+<fieldset><legend>Biçim</legend><div class="chip-row">${modes}</div></fieldset>
+</div>
+<fieldset><legend>Ek seçenekler</legend><div class="chip-row">
+${choice("checkbox", "karisik", "1", "Soruları karıştır", true, true)}
+${choice("checkbox", "cevap", "1", "Cevapları alta yaz", false, true)}
+${choice("radio", "renk", "sb", "Sade", true, true)}
+${choice("radio", "renk", "renkli", "Renkli başlık", false, true)}
+</div></fieldset>
+<button class="btn btn-play" type="submit">PDF oluştur ve indir</button>
 <p id="sheet-status" role="status"></p>
 </form>
-<p><a href="/carpim-tablosu-pdf/">Hazır PDF kütüphanesi</a></p>
+<p class="sheet-library"><a class="btn btn-secondary" href="/carpim-tablosu-pdf/">Hazır PDF kütüphanesi</a></p>
 </section>`;
 }
 
+function choice(type, name, value, label, checked, wide) {
+  return '<label class="choice' + (wide ? " choice-wide" : "") + '"><input type="' + type + '" name="' + name + '" value="' + value + '"' + (checked ? " checked" : "") + "><span>" + label + "</span></label>";
+}
 function testBody() {
   const checks = NUMBERS.map(function (n) {
-    return '<label><input type="checkbox" name="tablo" value="' + n.n + '" checked> ' + n.n + "</label>";
+    return choice("checkbox", "tablo", n.n, String(n.n), true, false);
   }).join("");
+  const counts = [["10", "10", false], ["20", "20", true], ["50", "50", false]].map(function (row) {
+    return choice("radio", "adet", row[0], row[1], row[2], true);
+  }).join("");
+  const modes = [["choice", "Seçenekli", true], ["typed", "Yazarak", false]].map(function (row) {
+    return choice("radio", "mod", row[0], row[1], row[2], true);
+  }).join("");
+  const restartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.3-5.7M20 4v6h-6"/></svg>';
   return `
 <section class="wrap" id="test-app"><h1>Çarpım Tablosu Testi</h1>
-<p>Tabloyu ve soru sayısını seç. Cevabı ya seçeneklerden işaretle ya da yaz. Bitince her sorunun doğru sonucu listelenir. En iyi sonuç bu tarayıcıda saklanır; adın istenmez.</p>
-<form>
+<p class="section-intro">Tabloyu ve soru sayısını seç. Cevabı ya seçeneklerden işaretle ya da yaz. Bitince her sorunun doğru sonucu listelenir. En iyi sonuç bu tarayıcıda saklanır; adın istenmez.</p>
+<form class="test-setup">
 <p class="test-error" role="alert" hidden></p>
-<fieldset class="checks"><legend>Tablolar</legend>${checks}</fieldset>
-<fieldset><legend>Soru sayısı</legend>
-<label><input type="radio" name="adet" value="10"> 10</label>
-<label><input type="radio" name="adet" value="20" checked> 20</label>
-<label><input type="radio" name="adet" value="50"> 50</label>
-</fieldset>
-<fieldset><legend>Cevap biçimi</legend>
-<label><input type="radio" name="mod" value="choice" checked> Seçenekli</label>
-<label><input type="radio" name="mod" value="typed"> Yazarak</label>
-</fieldset>
+<fieldset><legend>Tablolar</legend><div class="test-options">${checks}</div></fieldset>
+<div class="test-split">
+<fieldset><legend>Soru sayısı</legend><div class="test-options">${counts}</div></fieldset>
+<fieldset><legend>Cevap biçimi</legend><div class="test-options">${modes}</div></fieldset>
+</div>
+<div class="test-actions">
 <button class="btn btn-play" type="submit">Testi başlat</button>
+<a class="btn btn-secondary" href="/carpim-tablosu-pdf/#calisma">Aynı çalışmayı kâğıda dök</a>
+</div>
 </form>
 <div class="test-play" hidden>
+<div class="test-play-bar">
 <p class="test-progress"></p>
+<button type="button" class="test-restart" aria-label="Testi yeniden başlat">${restartIcon}</button>
+</div>
+<div class="test-stage">
 <p class="test-q"></p>
 <div class="test-opts"></div>
 <div class="test-typed" hidden>
@@ -505,9 +614,15 @@ function testBody() {
 <p class="test-feedback" aria-live="polite"></p>
 <button type="button" class="test-next" hidden>Sonraki soru</button>
 </div>
+<div class="test-confirm" hidden role="alertdialog" aria-labelledby="test-confirm-title">
+<p id="test-confirm-title">Testi baştan başlatmak istiyor musun? Bu turdaki cevapların silinir.</p>
+<div class="btn-row">
+<button type="button" class="btn btn-play test-confirm-yes">Evet, baştan başlat</button>
+<button type="button" class="btn btn-secondary test-confirm-no">Vazgeç</button>
+</div>
+</div>
+</div>
 <div class="test-results" hidden></div>
-<button type="button" class="test-restart">Testi yeniden başlat</button>
-<p><a href="/carpim-tablosu-pdf/#calisma">Aynı çalışmayı kâğıda dök</a></p>
 </section>`;
 }
 
@@ -542,16 +657,14 @@ ${tiles()}
 
 function appBody() {
   return `
-<section class="wrap"><h1>Mobil Uygulama Bekleme Listesi</h1>
-<p>MatematikPark'ın mobil uygulaması henüz yayında değil. Mağaza bağlantısı yok. Webdeki oyunlar ve PDF'ler ücretsizdir; oynamak için uygulama indirmek gerekmez.</p>
-<p>Uygulama hazır olunca haber vermemizi istersen e-posta bırak. Liste yetişkinler içindir. Adres oyun analitiğine yazılmaz.</p>
+<section class="wrap app-page"><h1>Mobil oyun yapım aşamasında</h1>
+<p class="section-intro">Mobil oyunumuz yapım aşamasında. Çıkınca haberdar olmak için aşağıya e-postanı yaz.</p>
 <form id="waitlist-form" class="waitlist-form">
 <label for="waitlist-email">E-posta</label>
 <input id="waitlist-email" name="email" type="email" autocomplete="email" required maxlength="120">
-<label class="adult"><input name="adult" type="checkbox" value="1" required> Bu adresi ben, bir yetişkin olarak bırakıyorum.</label>
 <input class="hp" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input name="source" type="hidden" value="uygulama">
-<button class="btn btn-play" type="submit">Listeye ekle</button>
+<button class="btn btn-play" type="submit">Uygulama çıkınca haber ver</button>
 <p id="waitlist-status" role="status"></p>
 </form>
 <div class="shots">
@@ -569,6 +682,7 @@ pages.push({
   out: "index.html", path: "/", nav: "/",
   title: "MatematikPark | Ücretsiz Matematik ve Çarpım Tablosu Oyunları",
   description: "MatematikPark'ta çarpım tablosunu eğlenceli oyunlarla öğren! Ücretsiz çarpım tablosu oyunları, interaktif alıştırmalar ve yazdırılabilir PDF etkinlikleri.",
+  scripts: ["/assets/marquee.js"],
   body: homeBody(),
   jsonld: [
     { "@context": "https://schema.org", "@type": "WebSite", name: "MatematikPark", url: site + "/", inLanguage: "tr-TR" },
@@ -649,7 +763,7 @@ pages.push({
   out: "ogretmenler/calisma-kagidi-olusturucu/index.html",
   path: "/ogretmenler/calisma-kagidi-olusturucu/", nav: "/ogretmenler/",
   title: "Çarpım Tablosu Çalışma Kâğıdı Oluşturucu | MatematikPark",
-  description: "1'den 10'a tabloları seç, 10–100 soru üret, renkli veya siyah-beyaz PDF indir. Cevap anahtarı ayrı sayfada. Hesap gerekmez.",
+  description: "1'den 10'a tabloları seç, 10 veya 20 soruluk tek sayfa PDF indir. Hesap gerekmez.",
   crumbs: [
     { name: "Ana Sayfa", href: "/" },
     { name: "Öğretmenler", href: "/ogretmenler/" },
@@ -661,8 +775,8 @@ pages.push({
 
 pages.push({
   out: "uygulama/index.html", path: "/uygulama/", nav: "/uygulama/",
-  title: "Mobil Uygulama Bekleme Listesi | MatematikPark",
-  description: "MatematikPark mobil uygulaması henüz yayında değil. Hazır olunca haber almak için e-posta bırak. Web oyunları ücretsizdir.",
+  title: "Mobil Oyun Yapım Aşamasında | MatematikPark",
+  description: "Mobil oyunumuz yapım aşamasında. Çıkınca haber almak için e-postanı bırak.",
   crumbs: [{ name: "Ana Sayfa", href: "/" }, { name: "Uygulama", href: "/uygulama/" }],
   body: appBody()
 });

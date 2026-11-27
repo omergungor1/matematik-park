@@ -496,7 +496,7 @@ function duckScene(root, sw, sh, s) {
   eq.style.left = `${sw * 0.5}px`;
   eq.style.top = `${sh * 0.185}px`;
   eq.style.zIndex = '10';
-  const pop = prizePopEl('CarnivalPrizeDuck', sw, root);
+  const pop = prizePopEl('ItemDucky', sw, root);
 
   return p => {
     const hookT = easeInOut(ramp(p, 0.14, caughtAt))

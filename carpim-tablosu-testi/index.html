@@ -30,30 +30,32 @@
 <header class="site-header"><div class="bar">
 <a class="logo" href="/" aria-label="MatematikPark ana sayfa"><img class="brand-logo" src="/assets/img/logo.png" alt="" width="666" height="375"></a>
 <nav id="site-nav" aria-label="Ana menü"><a href="/">Ana Sayfa</a><a href="/carpim-tablosu/">Çarpım Tablosu</a><a href="/carpim-tablosu-oyunlari/">Oyunlar</a><a href="/carpim-tablosu-pdf/">Ücretsiz PDF</a><a href="/ogretmenler/">Öğretmenler</a><a href="/uygulama/" class="js-waitlist" data-source="menu">Uygulamayı İndir</a></nav>
-<a class="cta head-cta js-waitlist" data-source="menu" href="/uygulama/">Uygulama</a>
+<a class="store-badge head-cta js-waitlist" data-source="menu" href="/uygulama/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17.5" r="1" fill="currentColor"/></svg><span><small>Mağazadan</small><b>Telefona indir</b></span></a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menü">☰</button>
 </div></header>
 <main id="icerik">
 <nav class="crumbs wrap" aria-label="Sayfa yolu"><a href="/">Ana Sayfa</a> / <span>Çarpım Tablosu Testi</span></nav>
 
 <section class="wrap" id="test-app"><h1>Çarpım Tablosu Testi</h1>
-<p>Tabloyu ve soru sayısını seç. Cevabı ya seçeneklerden işaretle ya da yaz. Bitince her sorunun doğru sonucu listelenir. En iyi sonuç bu tarayıcıda saklanır; adın istenmez.</p>
-<form>
+<p class="section-intro">Tabloyu ve soru sayısını seç. Cevabı ya seçeneklerden işaretle ya da yaz. Bitince her sorunun doğru sonucu listelenir. En iyi sonuç bu tarayıcıda saklanır; adın istenmez.</p>
+<form class="test-setup">
 <p class="test-error" role="alert" hidden></p>
-<fieldset class="checks"><legend>Tablolar</legend><label><input type="checkbox" name="tablo" value="1" checked> 1</label><label><input type="checkbox" name="tablo" value="2" checked> 2</label><label><input type="checkbox" name="tablo" value="3" checked> 3</label><label><input type="checkbox" name="tablo" value="4" checked> 4</label><label><input type="checkbox" name="tablo" value="5" checked> 5</label><label><input type="checkbox" name="tablo" value="6" checked> 6</label><label><input type="checkbox" name="tablo" value="7" checked> 7</label><label><input type="checkbox" name="tablo" value="8" checked> 8</label><label><input type="checkbox" name="tablo" value="9" checked> 9</label><label><input type="checkbox" name="tablo" value="10" checked> 10</label></fieldset>
-<fieldset><legend>Soru sayısı</legend>
-<label><input type="radio" name="adet" value="10"> 10</label>
-<label><input type="radio" name="adet" value="20" checked> 20</label>
-<label><input type="radio" name="adet" value="50"> 50</label>
-</fieldset>
-<fieldset><legend>Cevap biçimi</legend>
-<label><input type="radio" name="mod" value="choice" checked> Seçenekli</label>
-<label><input type="radio" name="mod" value="typed"> Yazarak</label>
-</fieldset>
+<fieldset><legend>Tablolar</legend><div class="test-options"><label class="choice"><input type="checkbox" name="tablo" value="1" checked><span>1</span></label><label class="choice"><input type="checkbox" name="tablo" value="2" checked><span>2</span></label><label class="choice"><input type="checkbox" name="tablo" value="3" checked><span>3</span></label><label class="choice"><input type="checkbox" name="tablo" value="4" checked><span>4</span></label><label class="choice"><input type="checkbox" name="tablo" value="5" checked><span>5</span></label><label class="choice"><input type="checkbox" name="tablo" value="6" checked><span>6</span></label><label class="choice"><input type="checkbox" name="tablo" value="7" checked><span>7</span></label><label class="choice"><input type="checkbox" name="tablo" value="8" checked><span>8</span></label><label class="choice"><input type="checkbox" name="tablo" value="9" checked><span>9</span></label><label class="choice"><input type="checkbox" name="tablo" value="10" checked><span>10</span></label></div></fieldset>
+<div class="test-split">
+<fieldset><legend>Soru sayısı</legend><div class="test-options"><label class="choice choice-wide"><input type="radio" name="adet" value="10"><span>10</span></label><label class="choice choice-wide"><input type="radio" name="adet" value="20" checked><span>20</span></label><label class="choice choice-wide"><input type="radio" name="adet" value="50"><span>50</span></label></div></fieldset>
+<fieldset><legend>Cevap biçimi</legend><div class="test-options"><label class="choice choice-wide"><input type="radio" name="mod" value="choice" checked><span>Seçenekli</span></label><label class="choice choice-wide"><input type="radio" name="mod" value="typed"><span>Yazarak</span></label></div></fieldset>
+</div>
+<div class="test-actions">
 <button class="btn btn-play" type="submit">Testi başlat</button>
+<a class="btn btn-secondary" href="/carpim-tablosu-pdf/#calisma">Aynı çalışmayı kâğıda dök</a>
+</div>
 </form>
 <div class="test-play" hidden>
+<div class="test-play-bar">
 <p class="test-progress"></p>
+<button type="button" class="test-restart" aria-label="Testi yeniden başlat"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.3-5.7M20 4v6h-6"/></svg></button>
+</div>
+<div class="test-stage">
 <p class="test-q"></p>
 <div class="test-opts"></div>
 <div class="test-typed" hidden>
@@ -63,9 +65,15 @@
 <p class="test-feedback" aria-live="polite"></p>
 <button type="button" class="test-next" hidden>Sonraki soru</button>
 </div>
+<div class="test-confirm" hidden role="alertdialog" aria-labelledby="test-confirm-title">
+<p id="test-confirm-title">Testi baştan başlatmak istiyor musun? Bu turdaki cevapların silinir.</p>
+<div class="btn-row">
+<button type="button" class="btn btn-play test-confirm-yes">Evet, baştan başlat</button>
+<button type="button" class="btn btn-secondary test-confirm-no">Vazgeç</button>
+</div>
+</div>
+</div>
 <div class="test-results" hidden></div>
-<button type="button" class="test-restart">Testi yeniden başlat</button>
-<p><a href="/carpim-tablosu-pdf/#calisma">Aynı çalışmayı kâğıda dök</a></p>
 </section>
 </main>
 <footer class="site-footer"><div class="cols"><div><b>Öğren</b><ul><li><a href="/carpim-tablosu/">Çarpım Tablosu</a></li><li><a href="/carpim-tablosu-oyunlari/">Çarpım Tablosu Oyunları</a></li><li><a href="/carpim-tablosu-testi/">Çarpım Tablosu Testi</a></li><li><a href="/carpim-tablosu-ezberleme/">Çarpım Tablosu Ezberleme</a></li><li><a href="/carpim-tablosu-pdf/">Çarpım Tablosu PDF</a></li></ul></div><div><b>Sınıflar</b><ul><li><a href="/carpim-tablosu/1-ler/">1'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/2-ler/">2'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/3-ler/">3'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/4-ler/">4'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/5-ler/">5'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/6-lar/">6'lar çarpım tablosu</a></li><li><a href="/carpim-tablosu/7-ler/">7'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/8-ler/">8'ler çarpım tablosu</a></li><li><a href="/carpim-tablosu/9-lar/">9'lar çarpım tablosu</a></li><li><a href="/carpim-tablosu/10-lar/">10'lar çarpım tablosu</a></li></ul></div><div><b>Site</b><ul><li><a href="/ogretmenler/">Öğretmenler</a></li><li><a href="/ogretmenler/calisma-kagidi-olusturucu/">Çalışma kâğıdı oluşturucu</a></li><li><a href="/uygulama/" class="js-waitlist" data-source="alt-menu">Uygulama bekleme listesi</a></li><li><a href="/hakkimizda/">Hakkımızda</a></li><li><a href="/iletisim/">İletişim</a></li></ul></div><div><b>Kurallar</b><ul><li><a href="/gizlilik-politikasi/">Gizlilik Politikası</a></li><li><a href="/kullanim-kosullari/">Kullanım Koşulları</a></li></ul></div></div><div class="fine">MatematikPark web sitesindeki çarpım tablosu oyunları ve PDF dosyaları ücretsizdir. Mobil uygulama henüz yayında değildir. © 2026 MatematikPark.</div></footer>

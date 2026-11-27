@@ -66,10 +66,32 @@
     var mode = "choice";
     var answered = false;
     var log = [];
+    var tables = [];
+    var count = 20;
+    var stage = root.querySelector(".test-stage");
+    var confirmBox = root.querySelector(".test-confirm");
+
+    function begin() {
+      questions = makeQuestions(tables, count);
+      index = 0;
+      log = [];
+      form.hidden = true;
+      results.hidden = true;
+      play.hidden = false;
+      if (confirmBox) confirmBox.hidden = true;
+      if (stage) stage.hidden = false;
+      render();
+    }
+
+    function closeConfirm() {
+      if (confirmBox) confirmBox.hidden = true;
+      if (stage) stage.hidden = false;
+      if (restart) restart.focus();
+    }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var tables = [].slice.call(form.querySelectorAll('input[name="tablo"]:checked')).map(function (el) {
+      tables = [].slice.call(form.querySelectorAll('input[name="tablo"]:checked')).map(function (el) {
         return Number(el.value);
       });
       var note = root.querySelector(".test-error");
@@ -79,15 +101,9 @@
         return;
       }
       note.hidden = true;
-      var count = Number(form.querySelector('input[name="adet"]:checked').value);
+      count = Number(form.querySelector('input[name="adet"]:checked').value);
       mode = form.querySelector('input[name="mod"]:checked').value;
-      questions = makeQuestions(tables, count);
-      index = 0;
-      log = [];
-      form.hidden = true;
-      results.hidden = true;
-      play.hidden = false;
-      render();
+      begin();
       if (window.mpEvent) {
         window.mpEvent("game_start", {
           game_type: "test",
@@ -211,10 +227,24 @@
     var restart = root.querySelector(".test-restart");
     if (restart) {
       restart.addEventListener("click", function () {
+        if (!confirmBox) return;
+        if (stage) stage.hidden = true;
+        confirmBox.hidden = false;
+        var stay = confirmBox.querySelector(".test-confirm-no");
+        if (stay) stay.focus();
+      });
+    }
+    if (confirmBox) {
+      confirmBox.querySelector(".test-confirm-yes").addEventListener("click", function () {
         if (window.mpEvent) window.mpEvent("game_restart", { game_type: "test" });
-        results.hidden = true;
-        form.hidden = false;
-        play.hidden = true;
+        begin();
+      });
+      confirmBox.querySelector(".test-confirm-no").addEventListener("click", closeConfirm);
+      root.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !confirmBox.hidden) {
+          e.preventDefault();
+          closeConfirm();
+        }
       });
     }
   }

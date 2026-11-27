@@ -74,10 +74,6 @@ module.exports = async function handler(req, res) {
     res.status(400).json({ ok: false, error: "Geçerli bir e-posta yaz." });
     return;
   }
-  if (raw.adult !== true && raw.adult !== "1" && raw.adult !== "on") {
-    res.status(400).json({ ok: false, error: "Liste yetişkinler içindir." });
-    return;
-  }
   var entry = {
     email: email,
     source: String(raw.source || "").slice(0, 80),

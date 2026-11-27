@@ -13,24 +13,30 @@
       status.textContent = "En az bir çarpım tablosu seç.";
       return;
     }
-    var count = Number(form.querySelector('[name="adet"]').value);
-    if ([10, 20, 50, 100].indexOf(count) < 0) {
-      status.textContent = "Soru sayısı 10, 20, 50 veya 100 olmalı.";
+    var countEl = form.querySelector('[name="adet"]:checked') || form.querySelector('[name="adet"]');
+    var count = Number(countEl ? countEl.value : 0);
+    if ([10, 20].indexOf(count) < 0) {
+      status.textContent = "Soru sayısı 10 veya 20 olmalı. Kâğıt tek sayfa kalır.";
       return;
     }
-    var format = form.querySelector('[name="bicim"]').value;
+    var formatEl = form.querySelector('[name="bicim"]:checked') || form.querySelector('[name="bicim"]');
+    var format = formatEl ? formatEl.value : "result";
     if (["result", "factor", "mixed"].indexOf(format) < 0) format = "result";
     button.disabled = true;
     status.textContent = "PDF hazırlanıyor…";
     var script = document.querySelector('script[src*="assets/pdf.js"]');
     var root = script ? script.src.replace(/assets\/pdf\.js.*$/, "") : "/";
-    fetch(root + "assets/fonts/NotoSans-Regular.ttf")
-      .then(function (res) {
+    Promise.all([
+      fetch(root + "assets/fonts/NotoSans-Regular.ttf").then(function (res) {
         if (!res.ok) throw new Error("font");
         return res.arrayBuffer();
-      })
-      .then(function (buf) {
-        return window.MpPdf.worksheetPdf(new Uint8Array(buf), {
+      }),
+      fetch(root + "assets/img/logo.png").then(function (res) {
+        return res.ok ? res.arrayBuffer() : null;
+      }).catch(function () { return null; })
+    ])
+      .then(function (pair) {
+        return window.MpPdf.worksheetPdf(new Uint8Array(pair[0]), {
           title: "Çarpım Tablosu Çalışma Kâğıdı",
           tables: tables,
           count: count,
@@ -38,7 +44,8 @@
           shuffle: form.querySelector('[name="karisik"]').checked,
           seed: (Date.now() ^ (Math.floor(Math.random() * 1e9))) >>> 0,
           colorful: form.querySelector('[name="renk"]:checked').value === "renkli",
-          answerKey: form.querySelector('[name="cevap"]').checked
+          answerKey: form.querySelector('[name="cevap"]').checked,
+          logo: pair[1] ? new Uint8Array(pair[1]) : null
         });
       })
       .then(function (bytes) {

@@ -1,6 +1,8 @@
 (function () {
   var cfg = window.MP_CONFIG || {};
 
+  setupPdfLightbox();
+
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
   if (toggle && nav) {
@@ -67,6 +69,39 @@
   var parkList = [];
   var parkIndex = 0;
   var parkFrame = null;
+
+  function setupPdfLightbox() {
+    var dialog = document.querySelector(".pdf-lightbox");
+    if (!dialog || !dialog.showModal) return;
+    var stage = dialog.querySelector(".pdf-lightbox-stage");
+    var title = dialog.querySelector(".pdf-lightbox-title");
+    var dl = dialog.querySelector(".pdf-lightbox-dl");
+    var close = dialog.querySelector(".pdf-lightbox-close");
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest && e.target.closest(".pdf-shot, .pdf-open");
+      if (!opener) return;
+      var card = opener.closest(".pdf-card");
+      if (!card) return;
+      var sheet = card.querySelector(".pdf-sheet");
+      var heading = card.querySelector("h3");
+      var link = card.querySelector("a[data-pdf]");
+      stage.innerHTML = "";
+      var frame = document.createElement("div");
+      frame.className = "pdf-frame";
+      if (sheet) frame.appendChild(sheet.cloneNode(true));
+      stage.appendChild(frame);
+      title.textContent = heading ? heading.textContent : "";
+      if (link) {
+        dl.href = link.getAttribute("href");
+        dl.setAttribute("data-pdf", link.getAttribute("data-pdf") || "");
+      }
+      dialog.showModal();
+    });
+    close.addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+  }
 
   function parkTrackUrl(name) {
     return "/play/game/assets/music/" + encodeURIComponent(name) + ".mp3";
@@ -182,10 +217,10 @@
     overlay.appendChild(f);
     overlay.appendChild(x);
       var dl = document.createElement("a");
-      dl.className = "game-overlay-waitlist js-waitlist";
+      dl.className = "store-badge game-overlay-waitlist js-waitlist";
       dl.href = "/uygulama/";
       dl.setAttribute("data-source", "oyun-ekrani");
-      dl.textContent = "Uygulama çıkınca haber ver";
+      dl.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect><circle cx="12" cy="17.5" r="1" fill="currentColor"></circle></svg><span><small>Mobil uygulama</small><b>Ücretsiz indir</b></span>';
       overlay.appendChild(dl);
     document.body.appendChild(overlay);
     parkFrame = f;
@@ -229,16 +264,19 @@
     var base = root.getAttribute("data-src");
     var title = root.getAttribute("data-title") || "MatematikPark çarpım tablosu oyunu";
     var startBtn = root.querySelector(".game-poster");
-    var table = params.get("tablo") || "";
-    var game = params.get("oyun") || "";
+    var queryTable = params.get("tablo") || "";
+    var queryGame = params.get("oyun") || "";
+    var table = queryTable || root.getAttribute("data-table") || "";
+    var game = queryGame || "";
     if (table && !/^(10|[1-9])$/.test(table)) table = "";
     if (!GAME_KINDS[game]) game = "";
+    var openNow = (!!queryTable && table === queryTable) || (!!queryGame && !!GAME_KINDS[queryGame]);
 
-    document.querySelectorAll("[data-tables]").forEach(function (btn) {
+    document.querySelectorAll(".picker [data-tables]").forEach(function (btn) {
       var on = (btn.getAttribute("data-tables") || "") === table;
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    document.querySelectorAll("[data-oyun]").forEach(function (btn) {
+    document.querySelectorAll(".picker [data-oyun]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-oyun") === (game || "") ? "true" : "false");
     });
 
@@ -259,19 +297,19 @@
         openGame();
       });
     }
-    document.querySelectorAll("[data-tables]").forEach(function (btn) {
+    document.querySelectorAll(".picker [data-tables]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         table = btn.getAttribute("data-tables") || "";
-        document.querySelectorAll("[data-tables]").forEach(function (other) {
+        document.querySelectorAll(".picker [data-tables]").forEach(function (other) {
           other.setAttribute("aria-pressed", other === btn ? "true" : "false");
         });
         if (overlay) openGame();
       });
     });
-    document.querySelectorAll("[data-oyun]").forEach(function (btn) {
+    document.querySelectorAll(".picker [data-oyun]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         game = btn.getAttribute("data-oyun") || "";
-        document.querySelectorAll("[data-oyun]").forEach(function (other) {
+        document.querySelectorAll(".picker [data-oyun]").forEach(function (other) {
           other.setAttribute("aria-pressed", other === btn ? "true" : "false");
         });
         startParkMusic();
@@ -279,7 +317,7 @@
       });
     });
 
-    if (table || game) {
+    if (openNow) {
       startParkMusic();
       openGame();
     }
@@ -297,7 +335,6 @@
       e.preventDefault();
       var status = document.getElementById("waitlist-status");
       var email = (waitForm.querySelector("input[name=email]") || {}).value || "";
-      var adult = waitForm.querySelector("input[name=adult]");
       var company = (waitForm.querySelector("input[name=company]") || {}).value || "";
       var button = waitForm.querySelector("button[type=submit]");
       if (button) button.disabled = true;
@@ -307,7 +344,6 @@
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           email: email.trim(),
-          adult: !!(adult && adult.checked),
           company: company,
           source: sourceInput ? sourceInput.value : "uygulama"
         })

@@ -263,12 +263,19 @@
     return (Math.round(n * 100) / 100).toString();
   }
 
+  PdfDoc.prototype.paintLogo = function (x, yTop, w) {
+    if (!this.logoImage) return 0;
+    var h = w * this.logoImage.h / this.logoImage.w;
+    var y = A4H - yTop - h;
+    this.op("q " + num(w) + " 0 0 " + num(h) + " " + num(x) + " " + num(y) + " cm /Im1 Do Q");
+    return h;
+  };
+
   PdfDoc.prototype.footer = function () {
-    this.stroke(0.45, 0.28, 0.12);
-    this.line(36, A4H - 32, A4W - 36, A4H - 32, 0.4);
-    this.fill(0.3, 0.16, 0.08);
-    this.text("MatematikPark.com – Çarpım Tablosunu Oyun Oynayarak Öğren!", 36, A4H - 28, 8, { maxWidth: A4W - 72, align: "center" });
-    this.text("https://matematikpark.com/carpim-tablosu-oyunlari/?kaynak=qr", 36, A4H - 16, 7.5, { maxWidth: A4W - 72, align: "center" });
+    this.stroke(0.85, 0.7, 0.35);
+    this.line(36, A4H - 28, A4W - 36, A4H - 28, 1.1);
+    this.fill(0.45, 0.28, 0.12);
+    this.text("matematikpark.com", 36, A4H - 24, 9, { maxWidth: A4W - 72, align: "center" });
   };
 
   PdfDoc.prototype.build = async function (title) {
@@ -293,9 +300,10 @@
       contentIds.push(push(streamObj(dict, contents[i].data)));
     }
     for (i = 0; i < contents.length; i++) {
+      var xobj = this.logoImage ? " /XObject << /Im1 IMGID 0 R >>" : "";
       pageIds.push(push(
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + num(A4W) + " " + num(A4H) + "] " +
-        "/Resources << /Font << /F1 " + "FONT" + " 0 R >> >> /Contents " + contentIds[i] + " 0 R >>"
+        "/Resources << /Font << /F1 FONT 0 R >>" + xobj + " >> /Contents " + contentIds[i] + " 0 R >>"
       ));
     }
     var wParts = [];
@@ -329,13 +337,25 @@
       "<< /Type /Font /Subtype /Type0 /BaseFont /NotoSans-Regular /Encoding /Identity-H " +
       "/DescendantFonts [" + cidId + " 0 R] /ToUnicode " + toUniId + " 0 R >>"
     );
+    var imgId = 0;
+    if (this.logoImage) {
+      var packedImg = await maybeDeflate(this.logoImage.rgb);
+      imgId = push(streamObj(
+        "<< /Type /XObject /Subtype /Image /Width " + this.logoImage.w + " /Height " + this.logoImage.h +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length " + packedImg.data.length +
+        (packedImg.filter ? " /Filter /FlateDecode" : "") + " >>",
+        packedImg.data
+      ));
+    }
     push("<< /Title " + utf16hex(title || "MatematikPark") + " /Producer (MatematikPark) >>");
 
     var kids = pageIds.map(function (id) { return id + " 0 R"; }).join(" ");
     objects[1] = strBytes("<< /Type /Pages /Kids [" + kids + "] /Count " + pageIds.length + " >>");
     for (i = 0; i < pageIds.length; i++) {
       var src = new TextDecoder().decode(objects[pageIds[i] - 1]);
-      objects[pageIds[i] - 1] = strBytes(src.replace("FONT", String(fontObj)));
+      src = src.replace("FONT", String(fontObj));
+      if (imgId) src = src.replace("IMGID", String(imgId));
+      objects[pageIds[i] - 1] = strBytes(src);
     }
     var infoId = objects.length;
     return serialize(objects, infoId);
@@ -452,17 +472,157 @@
     return out;
   }
 
-  function headerBand(doc, title, subtitle, color) {
-    if (color) {
-      doc.fill(1, 0.9, 0.62);
-      doc.rect(0, 0, A4W, 58, "f");
-    } else {
-      doc.stroke(0.2, 0.15, 0.1);
-      doc.line(36, 56, A4W - 36, 56, 1);
+  async function inflateZlib(u8) {
+    if (typeof require === "function") {
+      try {
+        var zlib = require("zlib");
+        return new Uint8Array(zlib.inflateSync(Buffer.from(u8)));
+      } catch (err) { /* tarayıcı */ }
+    }
+    if (typeof DecompressionStream === "function") {
+      var ab = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+      return new Uint8Array(ab);
+    }
+    throw new Error("PNG açılamadı");
+  }
+
+  function paeth(a, b, c) {
+    var p = a + b - c;
+    var pa = Math.abs(p - a);
+    var pb = Math.abs(p - b);
+    var pc = Math.abs(p - c);
+    if (pa <= pb && pa <= pc) return a;
+    if (pb <= pc) return b;
+    return c;
+  }
+
+  async function prepareLogo(bytes) {
+    var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (u8.length < 24 || u8[0] !== 137) return null;
+    var view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var pos = 8;
+    var width = 0;
+    var height = 0;
+    var colorType = -1;
+    var plte = null;
+    var trns = null;
+    var idats = [];
+    while (pos + 12 <= u8.length) {
+      var len = view.getUint32(pos);
+      var type = String.fromCharCode(u8[pos + 4], u8[pos + 5], u8[pos + 6], u8[pos + 7]);
+      var start = pos + 8;
+      if (type === "IHDR") {
+        width = view.getUint32(start);
+        height = view.getUint32(start + 4);
+        if (u8[start + 8] !== 8 || u8[start + 12] !== 0) return null;
+        colorType = u8[start + 9];
+        if (colorType !== 2 && colorType !== 3 && colorType !== 6) return null;
+      } else if (type === "PLTE") plte = u8.slice(start, start + len);
+      else if (type === "tRNS") trns = u8.slice(start, start + len);
+      else if (type === "IDAT") idats.push(u8.slice(start, start + len));
+      else if (type === "IEND") break;
+      pos = start + len + 4;
+    }
+    if (!width || !height) return null;
+    var total = 0;
+    idats.forEach(function (part) { total += part.length; });
+    var zipped = new Uint8Array(total);
+    var at = 0;
+    idats.forEach(function (part) { zipped.set(part, at); at += part.length; });
+    var raw = await inflateZlib(zipped);
+    var channels = colorType === 6 ? 4 : colorType === 2 ? 3 : 1;
+    var stride = width * channels;
+    var rows = [];
+    var i = 0;
+    for (var y = 0; y < height; y++) {
+      var filter = raw[i++];
+      var row = new Uint8Array(stride);
+      for (var x = 0; x < stride; x++) {
+        var left = x >= channels ? row[x - channels] : 0;
+        var up = y ? rows[y - 1][x] : 0;
+        var ul = y && x >= channels ? rows[y - 1][x - channels] : 0;
+        var v = raw[i++];
+        if (filter === 1) v = (v + left) & 255;
+        else if (filter === 2) v = (v + up) & 255;
+        else if (filter === 3) v = (v + ((left + up) >> 1)) & 255;
+        else if (filter === 4) v = (v + paeth(left, up, ul)) & 255;
+        row[x] = v;
+      }
+      rows.push(row);
+    }
+    var rgb = new Uint8Array(width * height * 3);
+    var bg = [255, 255, 255];
+    for (y = 0; y < height; y++) {
+      for (x = 0; x < width; x++) {
+        var r;
+        var g;
+        var b;
+        var a = 255;
+        if (colorType === 3) {
+          var idx = rows[y][x];
+          r = plte[idx * 3];
+          g = plte[idx * 3 + 1];
+          b = plte[idx * 3 + 2];
+          if (trns && idx < trns.length) a = trns[idx];
+        } else if (colorType === 6) {
+          var o = x * 4;
+          r = rows[y][o];
+          g = rows[y][o + 1];
+          b = rows[y][o + 2];
+          a = rows[y][o + 3];
+        } else {
+          o = x * 3;
+          r = rows[y][o];
+          g = rows[y][o + 1];
+          b = rows[y][o + 2];
+        }
+        if (r + g + b < 24) a = 0;
+        var af = a / 255;
+        var di = (y * width + x) * 3;
+        rgb[di] = Math.round(r * af + bg[0] * (1 - af));
+        rgb[di + 1] = Math.round(g * af + bg[1] * (1 - af));
+        rgb[di + 2] = Math.round(b * af + bg[2] * (1 - af));
+      }
+    }
+    var maxW = 280;
+    var tw = width;
+    var th = height;
+    if (tw > maxW) {
+      th = Math.max(1, Math.round(height * maxW / width));
+      tw = maxW;
+    }
+    var scaled = new Uint8Array(tw * th * 3);
+    for (y = 0; y < th; y++) {
+      var sy = Math.min(height - 1, Math.floor(y * height / th));
+      for (x = 0; x < tw; x++) {
+        var sx = Math.min(width - 1, Math.floor(x * width / tw));
+        var si = (sy * width + sx) * 3;
+        var dj = (y * tw + x) * 3;
+        scaled[dj] = rgb[si];
+        scaled[dj + 1] = rgb[si + 1];
+        scaled[dj + 2] = rgb[si + 2];
+      }
+    }
+    return { w: tw, h: th, rgb: scaled };
+  }
+
+  function brandHead(doc, title, subtitle) {
+    var y = 16;
+    if (doc.logoImage) {
+      var lw = 128;
+      var lh = doc.paintLogo((A4W - lw) / 2, y, lw);
+      y += lh + 4;
     }
     doc.fill(0.3, 0.16, 0.08);
-    doc.text(title, 36, 16, 18, { maxWidth: A4W - 72 });
-    if (subtitle) doc.text(subtitle, 36, 38, 10, { maxWidth: A4W - 72 });
+    y += doc.text(title, 36, y, 16, { maxWidth: A4W - 72, align: "center" });
+    if (subtitle) {
+      doc.fill(0.45, 0.28, 0.12);
+      y += doc.text(subtitle, 36, y, 10, { maxWidth: A4W - 72, align: "center" });
+    }
+    y += 4;
+    doc.stroke(0.85, 0.7, 0.35);
+    doc.line(48, y, A4W - 48, y, 1.3);
+    return y + 12;
   }
 
   function nameLine(doc, y) {
@@ -471,59 +631,62 @@
     return y + 22;
   }
 
-  function drawProblems(doc, problems, y, withAnswers) {
-    var colW = (A4W - 72 - 16) / 2;
-    var rowH = 28;
+  function drawProblems(doc, problems, y, withAnswers, bottom) {
+    bottom = bottom || (A4H - 36);
+    var cols = 2;
+    var gap = 8;
+    var rows = Math.ceil(problems.length / cols);
+    var avail = Math.max(12, bottom - y);
+    var rowH = Math.min(40, avail / rows);
+    var size = rowH >= 28 ? 13 : rowH >= 22 ? 11 : 9;
+    var colW = (A4W - 72 - gap) / cols;
     var i = 0;
-    while (i < problems.length) {
-      if (y > A4H - 70) {
-        doc.footer();
-        doc.addPage();
-        y = 40;
-      }
-      for (var col = 0; col < 2 && i < problems.length; col++, i++) {
+    for (var r = 0; r < rows; r++) {
+      for (var col = 0; col < cols && i < problems.length; col++, i++) {
         var p = problems[i];
-        var x = 36 + col * (colW + 16);
+        var x = 36 + col * (colW + gap);
+        var yy = y + r * rowH;
         var label;
-        if (withAnswers) {
-          label = p.a + " × " + p.b + " = " + p.answer;
-        } else if (p.mode === "factor") {
-          label = p.a + " × ____ = " + p.answer;
-        } else {
-          label = p.a + " × " + p.b + " = ____";
-        }
+        if (withAnswers) label = p.a + " × " + p.b + " = " + p.answer;
+        else if (p.mode === "factor") label = p.a + " × ____ = " + p.answer;
+        else label = p.a + " × " + p.b + " = ____";
+        doc.fill(1, 0.98, 0.94);
+        doc.rect(x, yy, colW, Math.max(12, rowH - 4), "f");
+        doc.stroke(0.85, 0.7, 0.35);
+        doc.rect(x, yy, colW, Math.max(12, rowH - 4), "S");
         doc.fill(0.3, 0.16, 0.08);
-        doc.text((i + 1) + ".  " + label, x, y, 13, { maxWidth: colW });
+        doc.text((i + 1) + ".   " + label, x + 8, yy + 3, size, { maxWidth: colW - 16 });
       }
-      y += rowH;
     }
-    return y;
+    return y + rows * rowH;
   }
 
   async function worksheetPdf(fontBytes, options) {
     var font = parseFont(fontBytes);
     var doc = new PdfDoc(font);
+    if (options.logo) doc.logoImage = await prepareLogo(options.logo);
     doc.addPage();
     var title = options.title || "Çarpım Tablosu Çalışma Kâğıdı";
-    headerBand(doc, title, "MatematikPark", !!options.colorful);
-    var y = nameLine(doc, 74);
+    var y = brandHead(doc, title, "Adını yaz ve işlemleri çöz");
+    y = nameLine(doc, y);
     var problems = options.problems || buildProblems(options);
-    drawProblems(doc, problems, y, false);
-    doc.footer();
+    var answerRoom = options.answerKey ? 36 : 0;
+    drawProblems(doc, problems, y, false, A4H - 36 - answerRoom);
     if (options.answerKey) {
-      doc.addPage();
-      headerBand(doc, "Cevap Anahtarı", title, !!options.colorful);
-      drawProblems(doc, problems, 74, true);
-      doc.footer();
+      var bits = problems.map(function (p, n) { return (n + 1) + ". " + p.answer; });
+      doc.fill(0.45, 0.28, 0.12);
+      doc.text("Cevaplar: " + bits.join("   "), 36, A4H - 34 - answerRoom, 8, { maxWidth: A4W - 72 });
     }
+    doc.footer();
     return doc.build(title);
   }
 
   function drawGrid(doc, opts) {
     var n = 10;
-    var size = 42;
+    var top = opts.top || 150;
+    var size = Math.min(42, (A4H - 56 - top) / (n + 1));
     var originX = (A4W - (n + 1) * size) / 2;
-    var originY = 96;
+    var originY = top;
     for (var r = 0; r <= n; r++) {
       for (var c = 0; c <= n; c++) {
         var x = originX + c * size;
@@ -545,43 +708,52 @@
         else if (opts.products) label = String(r * c);
         if (label) {
           doc.fill(header ? 0.3 : 0.15, header ? 0.16 : 0.12, header ? 0.08 : 0.08);
-          doc.text(label, x, y + 13, header ? 12 : 11, { maxWidth: size, align: "center" });
+          doc.text(label, x, y + size * 0.28, header ? 11 : 10, { maxWidth: size, align: "center" });
         }
       }
     }
+    return originY + (n + 1) * size;
   }
 
-  async function libraryPdf(fontBytes, kind) {
+  async function libraryPdf(fontBytes, kind, logoBytes) {
     var font = parseFont(fontBytes);
+    var logo = logoBytes ? await prepareLogo(logoBytes) : null;
     var doc = new PdfDoc(font);
+    doc.logoImage = logo;
     doc.addPage();
     if (kind === "poster-color" || kind === "poster-bw") {
       var color = kind === "poster-color";
-      headerBand(doc, "Çarpım Tablosu 1'den 10'a", "Sınıf posteri", color);
-      drawGrid(doc, { products: true, color: color });
+      var yHead = brandHead(doc, "Çarpım Tablosu 1'den 10'a", "Sınıf posteri");
+      var gridBottom = drawGrid(doc, { products: true, color: color, top: yHead });
       doc.fill(0.3, 0.16, 0.08);
-      doc.text("Satır ile sütunun kesiştiği kutu, o iki sayının çarpımıdır.", 36, 96 + 11 * 42 + 12, 11, { maxWidth: A4W - 72 });
+      doc.text("Satır ile sütunun kesiştiği kutu, o iki sayının çarpımıdır.", 36, gridBottom + 10, 11, { maxWidth: A4W - 72, align: "center" });
       doc.footer();
       return doc.build("Çarpım Tablosu Posteri");
     }
     if (kind === "blank") {
-      headerBand(doc, "Boş Çarpım Tablosu", "Çarpımları sen yaz", false);
-      drawGrid(doc, { products: false, color: false });
+      var yBlank = brandHead(doc, "Boş Çarpım Tablosu", "Çarpımları sen yaz");
+      drawGrid(doc, { products: false, color: true, top: yBlank });
       doc.footer();
       return doc.build("Boş Çarpım Tablosu");
     }
     if (kind === "facts") {
-      headerBand(doc, "1'den 10'a Çarpım Tabloları", "Tüm işlemler", true);
-      var y = 74;
+      var yFacts = brandHead(doc, "1'den 10'a Çarpım Tabloları", "Bütün işlemler tek sayfada");
+      var colW = (A4W - 72 - 12) / 2;
+      var rowH = (A4H - 40 - yFacts) / 5;
       for (var a = 1; a <= 10; a++) {
-        if (y > A4H - 120) { doc.footer(); doc.addPage(); y = 40; }
-        doc.fill(0.85, 0.3, 0.15);
-        doc.text(a + "'ler", 36, y, 13, { maxWidth: 80 });
-        var bits = [];
-        for (var b = 1; b <= 10; b++) bits.push(a + "×" + b + "=" + (a * b));
+        var col = (a - 1) % 2;
+        var row = Math.floor((a - 1) / 2);
+        var x = 36 + col * (colW + 12);
+        var yy = yFacts + row * rowH;
+        doc.fill(1, 0.83, 0.3);
+        doc.rect(x, yy, colW, 16, "f");
         doc.fill(0.3, 0.16, 0.08);
-        y += doc.text(bits.join("   "), 100, y, 10, { maxWidth: A4W - 140 });
-        y += 8;
+        doc.text(a + " çarpım tablosu", x + 6, yy + 2, 10, { maxWidth: colW - 12 });
+        for (var b = 1; b <= 10; b++) {
+          var innerCol = (b - 1) % 2;
+          var innerRow = Math.floor((b - 1) / 2);
+          doc.text(a + " × " + b + " = " + (a * b), x + 8 + innerCol * (colW / 2), yy + 22 + innerRow * 13, 9, { maxWidth: colW / 2 - 10 });
+        }
       }
       doc.footer();
       return doc.build("Çarpım Tabloları 1-10");
@@ -592,7 +764,7 @@
       return worksheetPdf(fontBytes, {
         title: n + " Çarpım Tablosu Çalışma Kâğıdı",
         problems: problems,
-        colorful: false,
+        logo: logoBytes,
         answerKey: false
       });
     }
@@ -600,21 +772,39 @@
       return worksheetPdf(fontBytes, {
         title: "Karışık Çarpma Alıştırmaları",
         tables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-        count: 40,
+        count: 24,
         format: "result",
         shuffle: true,
         seed: 42,
-        colorful: false,
-        answerKey: true
+        logo: logoBytes,
+        answerKey: false
       });
     }
     if (kind === "cards") {
-      var facts = [];
-      for (a = 1; a <= 10; a++) for (b = 1; b <= 10; b++) facts.push({ q: a + " × " + b, a: String(a * b) });
-      drawCards(doc, facts, false);
-      doc.addPage();
-      headerBand(doc, "Kartların cevap yüzü", "Soru yüzüyle aynı sırada", false);
-      drawCards(doc, facts, true, 70);
+      var yCards = brandHead(doc, "Çarpım Kartları", "Kesik çizgiden kes. Cevap altta.");
+      var pairs = [[2, 5], [3, 4], [4, 7], [5, 6], [5, 8], [6, 7], [6, 9], [7, 8], [8, 4], [8, 9], [9, 6], [10, 7]];
+      var cols = 3;
+      var rows = 4;
+      var gap = 8;
+      var cardW = (A4W - 72 - gap * (cols - 1)) / cols;
+      var cardH = (A4H - 40 - yCards - gap * (rows - 1)) / rows;
+      pairs.forEach(function (pair, i) {
+        var c = i % cols;
+        var r = Math.floor(i / cols);
+        var x = 36 + c * (cardW + gap);
+        var yy = yCards + r * (cardH + gap);
+        doc.fill(1, 0.98, 0.94);
+        doc.rect(x, yy, cardW, cardH, "f");
+        doc.stroke(0.55, 0.35, 0.16);
+        doc.op("[3 2] 0 d");
+        doc.rect(x, yy, cardW, cardH, "S");
+        doc.op("[] 0 d");
+        doc.fill(0.3, 0.16, 0.08);
+        doc.text(pair[0] + " × " + pair[1], x + 6, yy + cardH * 0.22, 16, { maxWidth: cardW - 12, align: "center" });
+        doc.fill(0.85, 0.3, 0.15);
+        doc.text(String(pair[0] * pair[1]), x + 6, yy + cardH * 0.58, 13, { maxWidth: cardW - 12, align: "center" });
+      });
+      doc.footer();
       return doc.build("Çarpım Kartları");
     }
     if (kind === "test") {
@@ -625,22 +815,9 @@
         format: "result",
         shuffle: true,
         seed: 77,
-        colorful: false,
+        logo: logoBytes,
         answerKey: false
       });
-    }
-    if (kind === "test-key") {
-      return answerSheet(
-        fontBytes,
-        "Çarpım Tablosu Testi – Cevap Anahtarı",
-        buildProblems({
-          tables: [2, 3, 4, 5, 6, 7, 8, 9, 10],
-          count: 20,
-          format: "result",
-          shuffle: true,
-          seed: 77
-        })
-      );
     }
     throw new Error("Bilinmeyen PDF türü: " + kind);
   }
@@ -650,7 +827,7 @@
     var rows = 4;
     var gap = 10;
     var top = startY || 72;
-    if (!answers) headerBand(doc, "Çarpım Kartları", "Kesik çizgiden kes. Cevaplar dosyanın devamında.", false);
+    if (!answers) brandHead(doc, "Çarpım Kartları", "Kesik çizgiden kes. Cevaplar dosyanın devamında.", false);
     var cardW = (A4W - 72 - gap) / cols;
     var cardH = (A4H - top - 48 - gap * (rows - 1)) / rows;
     var per = cols * rows;
@@ -658,7 +835,7 @@
       if (i > 0 && i % per === 0) {
         doc.footer();
         doc.addPage();
-        if (!answers) headerBand(doc, "Çarpım Kartları", "Devam", false);
+        if (!answers) brandHead(doc, "Çarpım Kartları", "Devam", false);
         else {
           doc.fill(0.3, 0.16, 0.08);
           doc.text("Cevap yüzü (devam)", 36, 28, 14, { maxWidth: 400 });
@@ -684,15 +861,16 @@
     doc.footer();
   }
 
-  async function answerSheet(fontBytes, title, problems) {
+  async function answerSheet(fontBytes, title, problems, logoBytes) {
     var font = parseFont(fontBytes);
     var doc = new PdfDoc(font);
+    if (logoBytes) doc.logoImage = await prepareLogo(logoBytes);
     doc.addPage();
-    headerBand(doc, title, "Cevap anahtarı", false);
+    var y = brandHead(doc, title, "Cevap anahtarı");
     var shown = problems.map(function (p) {
       return { a: p.a, b: p.b, mode: "result", answer: p.answer };
     });
-    drawProblems(doc, shown, 74, true);
+    drawProblems(doc, shown, y, true);
     doc.footer();
     return doc.build(title);
   }
